@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlgoStudio V11</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><b>AlgoStudio</b><span class="ver">V11</span></div>
+  <input id="projectName" class="proj" data-i18n-title="projLabel" spellcheck="false">
+  <div class="tools">
+    <button class="ib" id="newBtn" data-i18n-title="new">＋</button>
+    <button class="ib" id="openBtn" data-i18n-title="open">⤒</button>
+    <button class="ib" id="saveBtn" data-i18n-title="save">💾</button>
+    <button class="ib" id="downloadBtn" data-i18n-title="download">⤓</button>
+    <button class="ib" id="undoBtn" data-i18n-title="undo">↶</button>
+    <select id="projectsSelect" data-i18n-title="projects"></select>
+  </div>
+  <div class="seg" id="viewSeg">
+    <button data-view="text" data-i18n="vText"></button>
+    <button data-view="split" data-i18n="vSplit"></button>
+    <button data-view="flow" data-i18n="vFlow"></button>
+  </div>
+  <div class="tools end">
+    <select id="fontSelect" data-i18n-title="fontTip">
+      <option value="mono">Consolas</option><option value="ui">Segoe UI</option><option value="serif">Georgia</option>
+    </select>
+    <select id="sizeSelect" data-i18n-title="sizeTip">
+      <option value="0.9">90%</option><option value="1">100%</option><option value="1.1">110%</option><option value="1.25">125%</option>
+    </select>
+    <button class="ib" id="helpBtn" data-i18n-title="help">?</button>
+    <button class="ib" id="printBtn" data-i18n-title="print">⎙</button>
+    <button class="ib" id="langBtn" data-i18n-title="langTip">ع/Fr</button>
+    <button class="ib" id="themeBtn" data-i18n-title="themeTip">◐</button>
+  </div>
+  <input type="file" id="fileInput" accept=".algo,.alg,.txt" hidden>
+</header>
+
+<main class="workspace" id="workspace" data-view="split">
+
+  <!-- إطار الكود -->
+  <section class="pane pane-editor" id="paneEditor">
+    <div class="pane-head">
+      <h2 data-i18n="editorTitle"></h2>
+      <div class="grow"></div>
+      <div class="seg small" id="synSeg" data-i18n-title="codeLang">
+        <button data-syn="en">EN</button><button data-syn="fr">FR</button>
+      </div>
+      <button class="ib sm" id="convertBtn" data-i18n-title="convert">⇄</button>
+      <button class="ib sm" id="formatBtn" data-i18n-title="format">☰</button>
+      <select id="sampleSelect" data-i18n-title="loadSample"></select>
+    </div>
+    <div class="symbar" data-i18n-title="symbolsTip">
+      <button data-sym="←">←</button><button data-sym="≠">≠</button><button data-sym="≤">≤</button><button data-sym="≥">≥</button>
+      <button data-sym="<-">&lt;-</button><button data-sym="×">×</button>
+    </div>
+    <div class="editorwrap">
+      <div class="lineNums" id="lineNums"></div>
+      <div class="code-area">
+        <div class="line-bar err-bar hidden" id="errBar"></div>
+        <div class="line-bar act-bar hidden" id="actBar"></div>
+        <pre class="code-highlight" id="highlight" aria-hidden="true"></pre>
+        <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off" data-sym="1"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <div class="splitter" data-split="editor" role="separator"></div>
+
+  <!-- إطار المخطط -->
+  <section class="pane pane-flow" id="paneFlow">
+    <div class="pane-head">
+      <h2 data-i18n="flowTitle"></h2>
+      <div class="grow"></div>
+      <button class="btn sm" id="addBlockBtn" data-i18n="addBlock"></button>
+      <button class="btn sm" id="layoutBtn" data-i18n="autoLayout"></button>
+      <button class="btn sm" id="showHiddenBtn" data-i18n="showHidden" data-n="0"></button>
+      <button class="btn sm" id="pngBtn" data-i18n="exportPng"></button>
+      <button class="btn sm" id="svgBtn" data-i18n="exportSvg"></button>
+      <div class="zoom">
+        <button class="ib sm" id="zoomOut" data-i18n-title="zoomOut">−</button>
+        <span id="zoomLbl">100%</span>
+        <button class="ib sm" id="zoomIn" data-i18n-title="zoomIn">＋</button>
+        <button class="ib sm" id="zoomFit" data-i18n-title="fit">⤢</button>
+      </div>
+    </div>
+    <div class="palette" id="palette"></div>
+
+    <div class="bar hidden" id="blockBar">
+      <label><span data-i18n="kind"></span><select id="bKind"></select></label>
+      <label class="grow"><span data-i18n="blockText"></span><input id="bText" data-sym="1" spellcheck="false"></label>
+      <div class="symbar inline"><button data-sym="←">←</button><button data-sym="≠">≠</button><button data-sym="≤">≤</button><button data-sym="≥">≥</button></div>
+      <button class="btn pri sm" id="bSave" data-i18n="ok"></button>
+      <button class="btn danger sm" id="bDelete" data-i18n="delete"></button>
+      <button class="btn sm" id="bClose" data-i18n="cancel"></button>
+    </div>
+
+    <div class="bar hidden" id="edgeBar">
+      <strong data-i18n="eTitle"></strong>
+      <label><span data-i18n="eLabel"></span><input id="eLabel" data-sym="1" size="8" spellcheck="false"></label>
+      <label><span data-i18n="eFrom"></span>
+        <select id="eFrom"><option value="top" data-i18n="top"></option><option value="bottom" data-i18n="bottom"></option><option value="left" data-i18n="left"></option><option value="right" data-i18n="right"></option></select></label>
+      <label><span data-i18n="eTo"></span>
+        <select id="eTo"><option value="top" data-i18n="top"></option><option value="bottom" data-i18n="bottom"></option><option value="left" data-i18n="left"></option><option value="right" data-i18n="right"></option></select></label>
+      <label><span data-i18n="eStyle"></span>
+        <select id="eStyle"><option value="solid" data-i18n="solid"></option><option value="dashed" data-i18n="dashed"></option><option value="dotted" data-i18n="dotted"></option></select></label>
+      <label><span data-i18n="eHead"></span>
+        <select id="eHead"><option value="arrow" data-i18n="arrow"></option><option value="none" data-i18n="none"></option><option value="both" data-i18n="both"></option></select></label>
+      <label><span data-i18n="eColor"></span>
+        <select id="eColor"><option value="" data-i18n="cAuto"></option><option value="green" data-i18n="cGreen"></option><option value="red" data-i18n="cRed"></option><option value="blue" data-i18n="cBlue"></option><option value="orange" data-i18n="cOrange"></option><option value="gray" data-i18n="cGray"></option></select></label>
+      <button class="btn sm" id="eReverse" data-i18n="eReverse"></button>
+      <button class="btn sm" id="eReset" data-i18n="eReset"></button>
+      <button class="btn danger sm" id="eDelete"></button>
+      <button class="btn sm" id="eClose">✕</button>
+      <p class="note" id="eNote"></p>
+    </div>
+
+    <div class="flow-viewport" id="flowViewport">
+      <svg id="flowSvg" xmlns="http://www.w3.org/2000/svg">
+        <style id="flowStyle"></style>
+        <g id="world"><g id="gE"></g><g id="gN"></g><g id="gO"></g></g>
+      </svg>
+      <div class="flow-msg hidden" id="flowMsg"></div>
+    </div>
+  </section>
+
+  <div class="splitter" data-split="side" role="separator"></div>
+
+  <!-- إطار التنفيذ -->
+  <aside class="pane sidebar" id="sidebar">
+    <div class="pane-head"><h2 data-i18n="execTitle"></h2><div class="grow"></div><span class="badge" id="stateBadge"></span></div>
+    <div class="runbar">
+      <button class="btn pri" id="runBtn">▶ <span data-i18n="run"></span></button>
+      <button class="btn" id="stepBtn">⏭ <span data-i18n="step"></span></button>
+      <button class="btn" id="autoBtn">⟳ <span data-i18n="auto"></span></button>
+      <select id="speedSelect"><option value="900">0.9s</option><option value="450" selected>0.45s</option><option value="150">0.15s</option></select>
+      <button class="btn danger" id="stopBtn" disabled>■ <span data-i18n="stop"></span></button>
+      <button class="btn" id="resetBtn">↺ <span data-i18n="reset"></span></button>
+    </div>
+
+    <div class="prompt hidden" id="readBox">
+      <label id="readLabel"></label>
+      <div class="row"><input id="readInput" autocomplete="off" spellcheck="false">
+        <button class="btn pri sm" id="readOk" data-i18n="readSend"></button><button class="btn sm" id="readCancel" data-i18n="readCancel"></button></div>
+      <p class="note" id="readErr"></p>
+    </div>
+    <div class="errbox hidden" id="errBox"></div>
+    <div class="cond hidden" id="condBox"><span data-i18n="condLabel"></span><b id="condText"></b></div>
+
+    <div class="tabs"><button class="tab on" data-tab="out" data-i18n="tabOut"></button><button class="tab" data-tab="trace" data-i18n="tabTrace"></button></div>
+    <div class="tabpane" id="tabOut">
+      <h3 data-i18n="outLabel"></h3><pre class="console" id="outBox"></pre>
+      <h3 data-i18n="varsLabel"></h3><div class="vars" id="varsBox"></div>
+    </div>
+    <div class="tabpane hidden" id="tabTrace"><div class="tracewrap"><table id="traceTable"></table></div></div>
+  </aside>
+</main>
+
+<footer class="statusbar"><span id="status"></span><span class="grow"></span><span>AlgoStudio V11</span></footer>
+
+<div class="modal hidden" id="helpModal"><div class="modal-card">
+  <div class="pane-head"><h2 data-i18n="helpTitle"></h2><div class="grow"></div><button class="btn sm" id="helpClose" data-i18n="close"></button></div>
+  <dl id="helpBody"></dl>
+</div></div>
+
+<script src="js/lang.js"></script>
+<script src="js/parser.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
