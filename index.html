@@ -1,0 +1,1094 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content"><title>Algorg</title><style>
+:root{--bg:#f3f6fa;--card:#fff;--bd:#d3dbe6;--tx:#0f172a;--mu:#64748b;--ac:#0e7490}
+body.dark{--bg:#0d1528;--card:#111a2e;--bd:#263559;--tx:#e6edf7;--mu:#93a4c3;--ac:#38bdf8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden}body{height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{flex:none;min-width:44px;height:44px;border:0;border-radius:12px;background:none;display:grid;place-items:center;user-select:none}
+button.on{background:var(--ac);color:var(--card)}
+button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.row{display:flex;align-items:center;gap:2px;padding:4px 6px;background:var(--card);border-bottom:1px solid var(--bd)}
+input{min-width:0;flex:1;height:40px;padding:0 10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg)}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+section{flex:1;min-height:0;display:flex;flex-direction:column}
+[data-view=code] #flowV,[data-view=flow] #codeV,[data-view=exec] #codeV,[data-view=exec] #flowV{display:none}
+#syms{direction:ltr;justify-content:space-around}#syms button{font:700 20px monospace;flex:1}
+.ed{flex:1;min-height:0;display:flex;direction:ltr;background:var(--card)}
+#nums{width:34px;padding:10px 6px 40px 0;text-align:right;color:var(--mu);overflow:hidden;white-space:pre;font:12px/24px monospace}
+.area{position:relative;flex:1;min-width:0}
+#hl,#source{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:10px;border:0;white-space:pre;tab-size:2;font:16px/24px monospace;text-align:left;letter-spacing:0}
+#hl{overflow:hidden;pointer-events:none}#source{overflow:auto;background:none;color:transparent;caret-color:var(--tx);resize:none;outline:0}
+.lb{position:absolute;left:0;right:0;height:24px;pointer-events:none}#errbar{background:#dc262633}#actbar{background:#f59e0b40}
+.syn-kw{color:var(--ac);font-weight:700}.syn-type{color:#8b5cf6}.syn-str{color:#c2710c}.syn-num{color:#db2777}.syn-com{color:var(--mu)}.syn-op{color:#16a34a}
+#pal{direction:ltr;overflow-x:auto;justify-content:space-around}
+.canvas{flex:1;min-height:0;position:relative}#svg{width:100%;height:100%;touch-action:none;user-select:none;direction:ltr}
+#fmsg{position:absolute;top:8px;left:8px;right:8px;padding:8px;border:1px solid #dc2626;border-radius:8px;background:var(--card);color:#dc2626}
+#fit{position:absolute;left:8px;bottom:8px;background:var(--card);border:1px solid var(--bd)}
+#bText{direction:ltr;font-family:monospace}
+#panel{display:none;overflow:auto;padding:8px;background:var(--card);border-top:2px solid var(--ac)}
+.running #panel{display:block;max-height:34%;flex:none}
+[data-view=exec] #panel{display:block;flex:1;max-height:none}
+#out{margin:6px 0;padding:8px;min-height:44px;border-radius:8px;background:#0b1220;color:#d1fae5;direction:ltr;text-align:left;white-space:pre-wrap;font:15px monospace}
+[data-view=exec] #out{min-height:40%}
+#vars{display:flex;flex-wrap:wrap;gap:6px;direction:ltr}#vars span{padding:4px 8px;border:1px solid var(--bd);border-radius:8px;font:14px monospace}#vars .chg{border-color:#f59e0b;background:#f59e0b30}
+#cond{direction:ltr;font:700 14px monospace}#errBox,#readErr{color:#dc2626;font-weight:600}
+#readBox .row{border:0;padding:4px 0}
+#pal button svg{width:38px;height:33px}#pal button.on{background:#0e749033;outline:2px solid var(--ac)}#runBtn,#stepBtn,#autoBtn{color:#16a34a}#autoBtn.on{color:#fff;background:#16a34a}#stopBtn{color:#dc2626}body:not(.running) #stopBtn{opacity:.3}
+.runbar,nav{justify-content:space-around;border-top:1px solid var(--bd);border-bottom:0}nav button{flex:1}
+.typing nav,.typing .runbar{display:none}
+#toast{position:fixed;bottom:130px;left:50%;translate:-50%;padding:8px 14px;border-radius:99px;background:var(--tx);color:var(--card);white-space:nowrap;z-index:9}
+
+main{position:relative}
+nav button,#pal button{display:flex;flex-direction:column;align-items:center;justify-content:center;height:auto;min-height:52px;gap:1px}
+small{font:600 11px system-ui,sans-serif;white-space:nowrap}
+#pal{justify-content:flex-start}#pal button{flex:1 0 46px;min-width:46px;padding:2px}#pal button svg{width:32px;height:28px}
+main .runbar{position:absolute;left:10px;bottom:10px;z-index:3;padding:4px;border:1px solid var(--bd);border-radius:16px;box-shadow:0 4px 14px #0003}
+body:not(.running) #autoBtn,body:not(.running) #stopBtn{display:none}
+.running main .runbar{position:static;border-width:1px 0 0;border-radius:0;box-shadow:none}
+main:has(#bar:not([hidden])) .runbar,.typing main .runbar{display:none}
+.typing.running main .runbar{display:flex}
+#source,#hl{padding-bottom:76px}
+#fit{left:auto;right:8px}
+[data-view=exec] #out:empty::before{content:"اضغط ▶ لتشغيل الخوارزمية";color:#93a4c3;direction:rtl;display:block;text-align:center}
+</style></head><body data-view="code">
+<header class="row"><input id="name" aria-label="اسم الخوارزمية"><button id="newBtn" data-ic="new" title="جديد" ></button><button id="openBtn" data-ic="open" title="فتح" ></button><button id="dlBtn" data-ic="download" title="تنزيل" ></button><button id="undoBtn" data-ic="undo" title="تراجع" ></button><button id="themeBtn" data-ic="theme" title="الوضع الداكن" ></button><input type="file" id="file" hidden></header>
+<main><section id="codeV"><div class="row" id="syms"><button>←</button><button>≠</button><button>≤</button><button>≥</button></div>
+<div class="ed"><div id="nums"></div><div class="area"><div class="lb" id="errbar" hidden></div><div class="lb" id="actbar" hidden></div><pre id="hl" aria-hidden="true"></pre><textarea id="source" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea></div></div></section>
+<section id="flowV"><div class="row" id="pal"></div><div class="canvas"><svg id="svg"><style id="fstyle"></style><g id="world"><g id="gE"></g><g id="gN"></g><g id="gP"></g></g></svg><div id="fmsg" hidden></div><button id="fit" data-ic="fit" title="ملاءمة" ></button></div>
+<div id="bar" hidden><div class="row"><input id="bText" spellcheck="false" autocapitalize="off"><button id="bOk" data-ic="ok" title="حفظ" ></button></div><div class="row"><button id="bUp" data-ic="up" title="نقل للأعلى" ></button><button id="bDown" data-ic="down" title="نقل للأسفل" ></button><button id="bDel" data-ic="del" title="حذف" ></button><button id="bClose" data-ic="close" title="إغلاق" ></button></div></div></section>
+<div class="row runbar"><button id="runBtn" data-ic="run" title="تشغيل" ></button><button id="stepBtn" data-ic="step" title="خطوة" ></button><button id="autoBtn" data-ic="auto" title="تلقائي" ></button><button id="stopBtn" data-ic="stop" title="إيقاف" ></button></div>
+<div id="panel"><div id="readBox" hidden><label id="readLabel"></label><div class="row"><input id="readInput" autocomplete="off" dir="auto"><button id="readOk" data-ic="ok" title="إدخال" ></button></div><div id="readErr"></div></div><div id="errBox" hidden></div><div id="cond"></div><pre id="out"></pre><div id="vars"></div></div></main>
+<nav class="row"><button id="" data-ic="code" title="الكود" data-v="code"></button><button id="" data-ic="flow" title="المخطط" data-v="flow"></button><button id="" data-ic="exec" title="التنفيذ" data-v="exec"></button></nav>
+<div id="toast" hidden></div>
+<script>
+/* AlgoStudio V11 — lang.js : مفردات اللغة (إنجليزي/فرنسي مدرسي)، الأنواع، التحويل بين الصياغتين */
+(function (G) {
+'use strict';
+const AS = G.AS = G.AS || {};
+const L = AS.Lang = {};
+
+const FM = {'é':'e','è':'e','ê':'e','ë':'e','à':'a','â':'a','î':'i','ï':'i','ô':'o','ù':'u','û':'u','ç':'c',
+  'É':'E','È':'E','Ê':'E','Ë':'E','À':'A','Â':'A','Î':'I','Ï':'I','Ô':'O','Ù':'U','Û':'U','Ç':'C','’':"'"};
+L.fold = s => s.replace(/[éèêëàâîïôùûçÉÈÊËÀÂÎÏÔÙÛÇ’]/g, c => FM[c]);
+
+L.TYPE_ALIAS = {
+  ENTIER:'INTEGER', INTEGER:'INTEGER', INT:'INTEGER', 'صحيح':'INTEGER',
+  REEL:'REAL', REAL:'REAL', FLOAT:'REAL', NUMBER:'REAL', NOMBRE:'REAL', 'حقيقي':'REAL',
+  CAR:'CHAR', CARACTERE:'CHAR', CHAR:'CHAR', 'حرف':'CHAR',
+  CHAINE:'STRING', STRING:'STRING', TEXTE:'STRING', 'سلسلة':'STRING', 'نص':'STRING',
+  BOOLEEN:'BOOLEAN', BOOLEAN:'BOOLEAN', LOGIQUE:'BOOLEAN', 'منطقي':'BOOLEAN'
+};
+L.typeOf = w => L.TYPE_ALIAS[L.fold(String(w)).toUpperCase()] || null;
+L.TYPES = ['INTEGER', 'REAL', 'CHAR', 'STRING', 'BOOLEAN'];
+
+L.KW = {
+  en: { algo:'Algorithm', var:'VARIABLES', begin:'BEGIN', end:'END', if:'IF', then:'THEN', elseif:'ELSE IF', else:'ELSE',
+    endif:'END_IF', while:'WHILE', do:'DO', endwhile:'END_WHILE', for:'FOR', from:'FROM', to:'TO', step:'STEP',
+    endfor:'END_FOR', repeat:'REPEAT', until:'UNTIL', read:'READ', print:'PRINT',
+    types:{INTEGER:'INTEGER',REAL:'REAL',CHAR:'CHAR',STRING:'STRING',BOOLEAN:'BOOLEAN'} },
+  fr: { algo:'Algorithme', var:'Var', begin:'Début', end:'Fin', if:'Si', then:'Alors', elseif:'Sinon Si', else:'Sinon',
+    endif:'FinSi', while:'Tant que', do:'Faire', endwhile:'FinTantQue', for:'Pour', from:'de', to:'à', step:'pas',
+    endfor:'FinPour', repeat:'Répéter', until:"Jusqu'à", read:'Lire', print:'Écrire',
+    types:{INTEGER:'Entier',REAL:'Réel',CHAR:'Caractère',STRING:'Chaîne',BOOLEAN:'Booléen'} }
+};
+
+/* أسماء الكتل تتبع لغة الكود الحالي */
+L.BLOCKS = ['assign', 'read', 'print', 'if', 'while', 'for', 'repeat'];
+L.BNAME = {
+  en: { assign:'Assign', read:'Read', print:'Print', if:'If', elseif:'Else if', while:'While', for:'For', repeat:'Repeat' },
+  fr: { assign:'Affecter', read:'Lire', print:'Écrire', if:'Si', elseif:'Sinon si', while:'Tant que', for:'Pour', repeat:'Répéter' }
+};
+
+L.detect = src => /^\s*(algorithme|d[eé]but|si\b|sinon|tant\s*_?que|pour\b|lire\b|[eé]crire|afficher|r[eé]p[eé]ter|fin\s*_?(si|pour|tant))/im.test(src) ? 'fr' : 'en';
+
+/* سطر واحد من الحمولة (payload) */
+L.line = (kind, pl, syn) => {
+  const K = L.KW[syn] || L.KW.en, p = String(pl).trim();
+  switch (kind) {
+    case 'assign': return p;
+    case 'read': return syn === 'fr' ? `${K.read}(${p})` : `${K.read} ${p}`;
+    case 'print': return syn === 'fr' ? `${K.print}(${p})` : `${K.print} ${p}`;
+    case 'if': return `${K.if} ${p} ${K.then}`;
+    case 'elseif': return `${K.elseif} ${p} ${K.then}`;
+    case 'while': return `${K.while} ${p} ${K.do}`;
+    case 'for': return `${K.for} ${p} ${K.do}`;
+    case 'until': return `${K.until} ${p}`;
+    default: return p;
+  }
+};
+L.defaults = (kind, v, syn) => { const K = L.KW[syn] || L.KW.en; return ({
+  assign: `${v} ← 0`, read: v, print: v, if: `${v} > 0`, while: `${v} > 0`,
+  for: `${v} ${K.from} 1 ${K.to} 5`, repeat: `${v} > 5` })[kind]; };
+L.block = (kind, pl, v, syn) => {
+  const K = L.KW[syn] || L.KW.en, body = `  ${L.line('print', v, syn)}`;
+  switch (kind) {
+    case 'if': return [L.line('if', pl, syn), body, K.endif];
+    case 'while': return [L.line('while', pl, syn), `  ${v} ← ${v} - 1`, K.endwhile];
+    case 'for': return [L.line('for', pl, syn), body, K.endfor];
+    case 'repeat': return [K.repeat, `  ${v} ← ${v} + 1`, L.line('until', pl, syn)];
+    default: return [L.line(kind, pl, syn)];
+  }
+};
+L.snippet = (kind, v, syn) => L.block(kind, L.defaults(kind, v, syn), v, syn);
+
+const W_FR = {AND:'ET', OR:'OU', NOT:'NON', TRUE:'VRAI', FALSE:'FAUX'};
+const W_EN = {ET:'AND', OU:'OR', NON:'NOT', VRAI:'TRUE', FAUX:'FALSE'};
+L.swap = (s, syn) => {
+  const m = syn === 'fr' ? W_FR : W_EN;
+  return s.split(/("[^"]*"|'[^']*')/).map((p, i) => i % 2 ? p : p.replace(/[A-Za-z]+/g, w => m[w.toUpperCase()] || w)).join('');
+};
+
+/* تحويل البرنامج كاملاً من صياغة إلى أخرى */
+L.convert = (src, syn) => {
+  const P = AS.Parser, K = L.KW[syn];
+  return src.split(/\r?\n/).map(raw => {
+    const { code, comment } = P.splitComment(raw);
+    if (!code) return raw;
+    const ind = raw.match(/^\s*/)[0], c = P.classify(code), sw = s => L.swap(s, syn);
+    let o;
+    switch (c.k) {
+      case 'algo': o = `${K.algo} ${c.name}`.trim(); break;
+      case 'var': o = K.var + (c.rest ? ' ' + c.rest : ''); break;
+      case 'begin': o = K.begin; break;
+      case 'end': o = K.end; break;
+      case 'decl': o = `${c.names.join(', ')} : ${K.types[L.typeOf(c.type)] || c.type}`; break;
+      case 'assign': o = `${c.name} ← ${sw(c.expr)}`; break;
+      case 'read': o = L.line('read', c.pl, syn); break;
+      case 'print': o = L.line('print', sw(c.pl), syn); break;
+      case 'if': o = L.line('if', sw(c.cond), syn); break;
+      case 'elseif': o = L.line('elseif', sw(c.cond), syn); break;
+      case 'else': o = K.else; break;
+      case 'endif': o = K.endif; break;
+      case 'while': o = L.line('while', sw(c.cond), syn); break;
+      case 'endwhile': o = K.endwhile; break;
+      case 'for': o = L.line('for', `${c.v} ${K.from} ${sw(c.a)} ${K.to} ${sw(c.b)}${c.step ? ` ${K.step} ${sw(c.step)}` : ''}`, syn); break;
+      case 'endfor': o = K.endfor; break;
+      case 'repeat': o = K.repeat; break;
+      case 'until': o = L.line('until', sw(c.cond), syn); break;
+      default: o = code;
+    }
+    return ind + o + (comment ? '  ' + comment : '');
+  }).join('\n');
+};
+})(typeof globalThis !== 'undefined' ? globalThis : self);
+
+</script>
+<script>
+/* AlgoStudio V11 — parser.js : المحلل (تصنيف الأسطر + شجرة التعابير + شجرة البرنامج) */
+(function (G) {
+'use strict';
+const AS = G.AS = G.AS || {}, P = AS.Parser = {}, L = AS.Lang;
+
+class AlgoError extends Error {
+  constructor(code, args, line) { super(code); this.code = code; this.args = args || []; this.line = line == null ? null : line; }
+}
+P.AlgoError = AlgoError;
+const err = (c, a, l) => new AlgoError(c, a, l);
+
+const LET = '[\\p{L}\\p{N}_]', ID = '[\\p{L}\\p{M}_][\\p{L}\\p{M}\\p{N}_]*', KE = `(?!${LET})`, LB = `(?<!${LET})`;
+const R = s => new RegExp(s, 'iud');
+const TH = `(?:\\s*${LB}(?:THEN|ALORS))?`, DOO = `(?:\\s*${LB}(?:DO|FAIRE))?`;
+const RX = [
+  ['algo', R(`^(?:ALGORITHME|ALGORITHM|ALGO)${KE}\\s*(.*)$`)],
+  ['var', R(`^(?:VARIABLES|VARIABLE|VARS|VAR)${KE}\\s*:?\\s*(.*)$`)],
+  ['begin', R('^(?:BEGIN|DEBUT)$')],
+  ['end', R('^(?:END|FIN)$')],
+  ['endif', R('^(?:END[ _]?IF|FIN[ _]?SI)$')],
+  ['endwhile', R('^(?:END[ _]?WHILE|FIN[ _]?TANT[ _]?QUE)$')],
+  ['endfor', R('^(?:END[ _]?FOR|FIN[ _]?POUR)$')],
+  ['elseif', R(`^(?:ELSE[ _]?IF|SINON[ _]?SI)${KE}\\s*(.+?)${TH}$`)],
+  ['else', R('^(?:ELSE|SINON)$')],
+  ['if', R(`^(?:IF|SI)${KE}\\s*(.+?)${TH}$`)],
+  ['while', R(`^(?:WHILE|TANT[ _]?QUE)${KE}\\s*(.+?)${DOO}$`)],
+  ['for', R(`^(?:FOR|POUR)${KE}\\s*((${ID})(?:\\s+(?:FROM|DE)\\s+|\\s*(?:←|<-|:=|=)\\s*)(.+?)\\s+(?:TO|A)\\s+(.+?)(?:\\s+(?:STEP|PAS)\\s+(.+?))?${DOO})$`)],
+  ['repeat', R('^(?:REPEAT|REPETER)$')],
+  ['until', R(`^(?:UNTIL|JUSQU'?A)${KE}\\s*(.+)$`)],
+  ['read', R(`^(?:READ|LIRE)${KE}\\s*(.*)$`)],
+  ['print', R(`^(?:PRINT|WRITE|DISPLAY|AFFICHER|ECRIRE)${KE}\\s*(.*)$`)],
+  ['decl', R(`^(${ID}(?:\\s*,\\s*${ID})*)\\s*:\\s*(${ID})$`)],
+  ['assign', R(`^(${ID})\\s*(←|<-|:=|=(?!=))\\s*(.+)$`)]
+];
+const RES = new Set('IF SI THEN ALORS ELSE SINON WHILE TANT QUE FOR POUR FROM TO DO FAIRE STEP PAS REPEAT REPETER UNTIL READ LIRE PRINT WRITE DISPLAY AFFICHER ECRIRE BEGIN DEBUT END FIN VAR VARS VARIABLE VARIABLES ALGORITHM ALGORITHME AND OR NOT ET OU NON MOD DIV TRUE FALSE VRAI FAUX'.split(' '));
+P.FUNCS = new Set(['sqrt', 'racine', 'abs', 'floor', 'ceil', 'round', 'trunc', 'random', 'aleatoire', 'pow', 'puissance', 'min', 'max', 'longueur', 'length']);
+
+/* فصل التعليق (//) مع مراعاة النصوص و Jusqu'à */
+P.splitComment = raw => {
+  let q = null;
+  for (let i = 0; i < raw.length; i++) {
+    const c = raw[i];
+    if (q) { if (c === q) q = null; }
+    else if (c === '"') q = '"';
+    else if (c === "'" && !/[\p{L}\p{N}_]/u.test(raw[i - 1] || ' ')) q = "'";
+    else if (c === '/' && raw[i + 1] === '/') return { code: raw.slice(0, i).trim(), comment: raw.slice(i).trim() };
+  }
+  return { code: raw.trim(), comment: '' };
+};
+P.stripOuter = s => {
+  s = s.trim();
+  if (s[0] !== '(') return s;
+  let d = 0, q = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === q) q = null; continue; }
+    if (c === '"' || c === "'") { q = c; continue; }
+    if (c === '(') d++;
+    else if (c === ')') { d--; if (d === 0) return i === s.length - 1 ? s.slice(1, -1).trim() : s; }
+  }
+  return s;
+};
+P.splitArgs = s => {
+  const out = []; let d = 0, q = null, cur = '';
+  for (const c of s) {
+    if (q) { if (c === q) q = null; cur += c; continue; }
+    if (c === '"' || c === "'") { q = c; cur += c; continue; }
+    if (c === '(') d++; else if (c === ')') d--;
+    if (c === ',' && d === 0) { out.push(cur.trim()); cur = ''; } else cur += c;
+  }
+  if (cur.trim() || out.length) out.push(cur.trim());
+  return out;
+};
+
+/* تصنيف سطر واحد (بدون التعليق) */
+P.classify = code => {
+  const f = L.fold(code);
+  for (const [k, re] of RX) {
+    const m = re.exec(f);
+    if (!m) continue;
+    const g = n => m.indices[n] ? code.slice(m.indices[n][0], m.indices[n][1]).trim() : '';
+    switch (k) {
+      case 'algo': return { k, code, name: g(1) };
+      case 'var': return { k, code, rest: g(1) };
+      case 'if': case 'elseif': case 'while': return { k, code, cond: g(1), pl: g(1) };
+      case 'until': return { k, code, cond: g(1), pl: g(1) };
+      case 'for': return { k, code, pl: g(1).replace(/\s+(?:DO|FAIRE)$/i, ''), v: g(2), a: g(3), b: g(4), step: g(5) };
+      case 'read': case 'print': return { k, code, pl: P.stripOuter(g(1)) };
+      case 'decl': return { k, code, names: g(1).split(',').map(s => s.trim()), type: g(2) };
+      case 'assign': return { k, code, name: g(1), op: g(2), expr: g(3), pl: `${g(1)} ${g(2)} ${g(3)}` };
+      default: return { k, code };
+    }
+  }
+  return { k: 'bad', code };
+};
+
+/* ===== التعابير ===== */
+const TK = /\s*(?:(\d+(?:\.\d+)?)|"([^"]*)"|'([^']*)'|([\p{L}\p{M}_][\p{L}\p{M}\p{N}_]*)|(<=|>=|<>|!=|==|&&|\|\||[-+*/%()<>=,!≤≥≠×÷]))/uy;
+const WOP = { AND:'&&', ET:'&&', OR:'||', OU:'||', NOT:'!', NON:'!', MOD:'mod', DIV:'div' };
+const WBL = { TRUE:true, VRAI:true, FALSE:false, FAUX:false };
+const OPMAP = { '=':'==', '≤':'<=', '≥':'>=', '≠':'!=', '<>':'!=', '×':'*', '÷':'/', '%':'mod' };
+
+function tokenize(s, bad) {
+  const out = []; let p = 0;
+  while (p < s.length) {
+    TK.lastIndex = p;
+    const m = TK.exec(s);
+    if (!m) { if (/^\s*$/.test(s.slice(p))) break; throw bad(); }
+    p = TK.lastIndex;
+    if (m[1] !== undefined) out.push({ k: 'n', v: parseFloat(m[1]) });
+    else if (m[2] !== undefined) out.push({ k: 's', v: m[2] });
+    else if (m[3] !== undefined) out.push({ k: 's', v: m[3] });
+    else if (m[4] !== undefined) {
+      const u = L.fold(m[4]).toUpperCase();
+      if (u in WOP) out.push({ k: 'o', v: WOP[u] });
+      else if (u in WBL) out.push({ k: 'b', v: WBL[u] });
+      else out.push({ k: 'i', v: m[4] });
+    } else out.push({ k: 'o', v: OPMAP[m[5]] || m[5] });
+  }
+  return out;
+}
+
+P.expr = text => {
+  const s = text.trim(), bad = () => err('errBadExpr', [s]);
+  if (!s) throw bad();
+  const tk = tokenize(s, bad), names = new Set(); let i = 0;
+  const isO = (...v) => tk[i] && tk[i].k === 'o' && v.includes(tk[i].v);
+  const mk = (o, a, b) => ({ t: 'b', o, a, b, s });
+  const orE = () => { let a = andE(); while (isO('||')) { i++; a = mk('||', a, andE()); } return a; };
+  const andE = () => { let a = notE(); while (isO('&&')) { i++; a = mk('&&', a, notE()); } return a; };
+  const notE = () => { if (isO('!')) { i++; return { t: 'u', o: '!', a: notE(), s }; } return cmp(); };
+  const cmp = () => { let a = add(); while (isO('==', '!=', '<', '>', '<=', '>=')) { const o = tk[i++].v; a = mk(o, a, add()); } return a; };
+  const add = () => { let a = mul(); while (isO('+', '-')) { const o = tk[i++].v; a = mk(o, a, mul()); } return a; };
+  const mul = () => { let a = un(); while (isO('*', '/', 'mod', 'div')) { const o = tk[i++].v; a = mk(o, a, un()); } return a; };
+  const un = () => { if (isO('-', '+')) { const o = tk[i++].v; return { t: 'u', o, a: un(), s }; } return prim(); };
+  const prim = () => {
+    const x = tk[i++];
+    if (!x) throw bad();
+    if (x.k === 'n' || x.k === 's' || x.k === 'b') return { t: 'c', v: x.v, s };
+    if (x.k === 'o' && x.v === '(') { const e = orE(); if (!isO(')')) throw bad(); i++; return e; }
+    if (x.k !== 'i') throw bad();
+    if (isO('(')) {
+      i++; const args = [];
+      if (!isO(')')) { do { args.push(orE()); } while (isO(',') && ++i); }
+      if (!isO(')')) throw bad();
+      i++;
+      const f = L.fold(x.v).toLowerCase();
+      if (!P.FUNCS.has(f)) throw err('errUnknownFunc', [x.v]);
+      return { t: 'f', f, args, s };
+    }
+    names.add(x.v);
+    return { t: 'v', n: x.v, s };
+  };
+  const ast = orE();
+  if (i < tk.length) throw bad();
+  return { ast, names, src: s };
+};
+
+/* ===== البرنامج ===== */
+P.parse = src => {
+  const items = [];
+  src.split(/\r?\n/).forEach((raw, i) => {
+    const { code } = P.splitComment(raw);
+    if (!code) return;
+    const c = P.classify(code); c.line = i + 1; items.push(c);
+  });
+  let pos = 0, name = '', varLine = 0;
+  const decls = [], seen = new Set();
+  const addDecl = c => {
+    for (const nm of c.names) {
+      if (RES.has(L.fold(nm).toUpperCase()) || L.typeOf(nm)) throw err('errReserved', [nm], c.line);
+      if (seen.has(nm)) throw err('errDuplicate', [nm], c.line);
+      const ty = L.typeOf(c.type);
+      if (!ty) throw err('errUnknownType', [c.type], c.line);
+      seen.add(nm); decls.push({ name: nm, type: ty, line: c.line });
+    }
+  };
+  if (items[pos] && items[pos].k === 'algo') { name = items[pos].name; pos++; }
+  if (items[pos] && items[pos].k === 'var') {
+    const v = items[pos++]; varLine = v.line;
+    if (v.rest) { const c = P.classify(v.rest); if (c.k !== 'decl') throw err('errSyntax', [v.code], v.line); c.line = v.line; addDecl(c); }
+  }
+  while (items[pos] && items[pos].k === 'decl') addDecl(items[pos++]);
+  const b = items[pos];
+  if (!b || b.k !== 'begin') throw err('errNoBegin', [], b ? b.line : (items.length ? items[items.length - 1].line : 1));
+  const beginLine = b.line; pos++;
+  const lim = items.length - 1;
+  if (lim < pos || items[lim].k !== 'end') throw err('errNoEnd', [], items[items.length - 1].line);
+
+  const chk = (n, line) => { if (!seen.has(n)) throw err('errUndeclared', [n], line); };
+  const pe = (t, line) => {
+    try { const r = P.expr(t); r.names.forEach(n => chk(n, line)); return r; }
+    catch (e) { if (e instanceof AlgoError && e.line == null) e.line = line; throw e; }
+  };
+  const stmts = stops => {
+    const out = [];
+    while (pos < lim) { if (stops.includes(items[pos].k)) break; out.push(stmt()); }
+    return out;
+  };
+  const expect = (k, closer, open) => {
+    if (pos >= lim || items[pos].k !== k) throw err('errMissing', [closer], open);
+    return items[pos++].line;
+  };
+  function stmt() {
+    const it = items[pos++], id = 'L' + it.line;
+    switch (it.k) {
+      case 'assign': {
+        chk(it.name, it.line);
+        return { k: 'assign', id, line: it.line, endLine: it.line, name: it.name, expr: pe(it.expr, it.line).ast, text: it.code };
+      }
+      case 'read': {
+        const names = P.splitArgs(it.pl).filter(Boolean);
+        if (!names.length) throw err('errSyntax', [it.code], it.line);
+        names.forEach(n => { if (!new RegExp('^' + ID + '$', 'u').test(n)) throw err('errSyntax', [it.code], it.line); chk(n, it.line); });
+        return { k: 'read', id, line: it.line, endLine: it.line, names, text: it.code };
+      }
+      case 'print': {
+        const args = it.pl ? P.splitArgs(it.pl).map(a => pe(a, it.line).ast) : [];
+        return { k: 'print', id, line: it.line, endLine: it.line, args, text: it.code };
+      }
+      case 'if': {
+        const mkB = c => ({ cond: pe(c.cond, c.line).ast, condText: c.cond, line: c.line, id: 'L' + c.line, text: c.code, body: null });
+        const branches = [], first = mkB(it);
+        first.body = stmts(['elseif', 'else', 'endif']); branches.push(first);
+        while (pos < lim && items[pos].k === 'elseif') { const e = items[pos++], bb = mkB(e); bb.body = stmts(['elseif', 'else', 'endif']); branches.push(bb); }
+        let elseBody = null, elseLine = 0;
+        if (pos < lim && items[pos].k === 'else') { elseLine = items[pos].line; pos++; elseBody = stmts(['endif']); }
+        const endLine = expect('endif', 'END_IF / FinSi', it.line);
+        return { k: 'if', id, line: it.line, endLine, branches, elseBody, elseLine, text: it.code };
+      }
+      case 'while': {
+        const cond = pe(it.cond, it.line).ast, body = stmts(['endwhile']);
+        const endLine = expect('endwhile', 'END_WHILE / FinTantQue', it.line);
+        return { k: 'while', id, line: it.line, endLine, cond, condText: it.cond, body, text: it.code };
+      }
+      case 'for': {
+        chk(it.v, it.line);
+        const a = pe(it.a, it.line).ast, bb = pe(it.b, it.line).ast, step = it.step ? pe(it.step, it.line).ast : null;
+        const body = stmts(['endfor']);
+        const endLine = expect('endfor', 'END_FOR / FinPour', it.line);
+        return { k: 'for', id, line: it.line, endLine, v: it.v, a, b: bb, step, body, text: it.code };
+      }
+      case 'repeat': {
+        const body = stmts(['until']);
+        if (pos >= lim || items[pos].k !== 'until') throw err('errMissing', ['UNTIL / Jusqu\'à'], it.line);
+        const u = items[pos++];
+        return { k: 'repeat', id, line: it.line, endLine: u.line, untilLine: u.line, untilId: 'L' + u.line, untilText: u.code,
+          cond: pe(u.cond, u.line).ast, condText: u.cond, body, text: it.code };
+      }
+      case 'bad': throw err('errSyntax', [it.code], it.line);
+      default: throw err('errUnexpected', [it.code], it.line);
+    }
+  }
+  const body = stmts([]);
+  if (pos !== lim) throw err('errUnexpected', [items[pos].code], items[pos].line);
+  return { name, decls, body, beginLine, endLine: items[lim].line, varLine };
+};
+})(typeof globalThis !== 'undefined' ? globalThis : self);
+
+</script>
+<script>
+/* AlgoStudio V11 — engine.js : المفسّر (مولّدات generators) + جلسة التنفيذ (تعمل داخل Web Worker) */
+(function (G) {
+'use strict';
+const AS = G.AS = G.AS || {}, E = AS.Engine = {};
+const { AlgoError } = AS.Parser;
+const MAXI = 2e6;
+const rt = (c, ...a) => new AlgoError(c, a);
+E.boolFr = false;
+
+const tn = v => typeof v === 'number' ? (Number.isInteger(v) ? 'INTEGER' : 'REAL') : typeof v === 'boolean' ? 'BOOLEAN' : [...v].length === 1 ? 'CHAR' : 'STRING';
+const fmt = E.fmt = v => typeof v === 'number' ? String(Number.isInteger(v) ? v : parseFloat(v.toPrecision(12)))
+  : typeof v === 'boolean' ? (E.boolFr ? (v ? 'VRAI' : 'FAUX') : (v ? 'TRUE' : 'FALSE')) : String(v);
+const join = a => { let s = ''; for (const v of a) { const x = fmt(v); if (s && !/\s$/.test(s) && !/^\s/.test(x)) s += ' '; s += x; } return s; };
+
+function coerce(name, type, v) {
+  const ok = type === 'INTEGER' ? (typeof v === 'number' && Number.isInteger(v))
+    : type === 'REAL' ? (typeof v === 'number' && Number.isFinite(v))
+    : type === 'CHAR' ? (typeof v === 'string' && [...v].length === 1)
+    : type === 'STRING' ? typeof v === 'string' : typeof v === 'boolean';
+  if (!ok) throw rt('errTypeMismatch', name, type, tn(v));
+  return v;
+}
+
+const FN = { sqrt: Math.sqrt, racine: Math.sqrt, abs: Math.abs, floor: Math.floor, ceil: Math.ceil, round: Math.round,
+  trunc: Math.trunc, random: Math.random, aleatoire: Math.random, pow: Math.pow, puissance: Math.pow, min: Math.min, max: Math.max };
+const bad = n => rt('errBadExpr', n.s);
+
+function ev(n, V) {
+  switch (n.t) {
+    case 'c': return n.v;
+    case 'v': { const c = V[n.n]; if (c.value === null) throw rt('errUninit', n.n); return c.value; }
+    case 'u': {
+      const a = ev(n.a, V);
+      if (n.o === '!') { if (typeof a !== 'boolean') throw bad(n); return !a; }
+      if (typeof a !== 'number') throw bad(n);
+      return n.o === '-' ? -a : a;
+    }
+    case 'f': {
+      const a = n.args.map(x => ev(x, V));
+      if (n.f === 'longueur' || n.f === 'length') { if (typeof a[0] !== 'string') throw bad(n); return [...a[0]].length; }
+      if (!a.every(x => typeof x === 'number')) throw bad(n);
+      const r = FN[n.f](...a);
+      if (!Number.isFinite(r)) throw rt('errMath');
+      return r;
+    }
+    default: return bin(n, V);
+  }
+}
+function bin(n, V) {
+  const o = n.o;
+  if (o === '&&' || o === '||') {
+    const a = ev(n.a, V); if (typeof a !== 'boolean') throw bad(n);
+    if (o === '&&' ? !a : a) return a;
+    const b = ev(n.b, V); if (typeof b !== 'boolean') throw bad(n);
+    return b;
+  }
+  const a = ev(n.a, V), b = ev(n.b, V);
+  if (o === '==' || o === '!=') { if (typeof a !== typeof b) throw bad(n); return o === '==' ? a === b : a !== b; }
+  if (o === '<' || o === '>' || o === '<=' || o === '>=') {
+    if (typeof a !== typeof b || typeof a === 'boolean') throw bad(n);
+    return o === '<' ? a < b : o === '>' ? a > b : o === '<=' ? a <= b : a >= b;
+  }
+  if (o === '+' && (typeof a === 'string' || typeof b === 'string')) return fmt(a) + fmt(b);
+  if (typeof a !== 'number' || typeof b !== 'number') throw bad(n);
+  let r;
+  switch (o) {
+    case '+': r = a + b; break;
+    case '-': r = a - b; break;
+    case '*': r = a * b; break;
+    case '/': if (b === 0) throw rt('errDivZero'); r = a / b; break;
+    default:
+      if (!Number.isInteger(a) || !Number.isInteger(b)) throw rt('errNotInt');
+      if (b === 0) throw rt('errDivZero');
+      r = o === 'div' ? Math.trunc(a / b) : a % b;
+  }
+  if (!Number.isFinite(r)) throw rt('errMath');
+  return r;
+}
+E.evalExpr = ev;
+
+class Interp {
+  constructor(prog) {
+    this.p = prog; this.V = Object.create(null); this.out = []; this.changed = new Set();
+    for (const d of prog.decls) this.V[d.name] = { type: d.type, value: null, prev: null };
+  }
+  set(name, val) { const c = this.V[name]; c.prev = c.value; c.value = coerce(name, c.type, val); this.changed.add(name); }
+  cond(ast, text) { const c = ev(ast, this.V); if (typeof c !== 'boolean') throw rt('errCond', text); return c; }
+  num(v, n) { if (typeof v !== 'number') throw bad(n); return v; }
+  step(n, x) { return Object.assign({ k: 's', line: n.line, id: n.id }, x); }
+  *main() { yield* this.list(this.p.body); }
+  *list(nodes) { for (const n of nodes) yield* this.node(n); }
+  *node(n) {
+    this.changed.clear();
+    try {
+      switch (n.k) {
+        case 'assign': { const v = ev(n.expr, this.V); this.set(n.name, v); yield this.step(n, { msg: `${n.name} ← ${fmt(v)}` }); break; }
+        case 'print': { const s = join(n.args.map(a => ev(a, this.V))); this.out.push(s); yield this.step(n, { msg: '→ ' + s }); break; }
+        case 'read': {
+          for (const nm of n.names) { const val = yield { k: 'r', name: nm, type: this.V[nm].type, line: n.line, id: n.id }; this.set(nm, val); }
+          yield this.step(n, { msg: n.names.join(', ') });
+          break;
+        }
+        case 'if': {
+          for (const br of n.branches) {
+            const c = this.cond(br.cond, br.condText);
+            yield { k: 's', line: br.line, id: br.id, cond: { t: br.condText, v: c } };
+            if (c) { yield* this.list(br.body); return; }
+          }
+          if (n.elseBody) yield* this.list(n.elseBody);
+          break;
+        }
+        case 'while': {
+          for (let it = 0; ; it++) {
+            this.changed.clear();
+            const c = this.cond(n.cond, n.condText);
+            yield this.step(n, { cond: { t: n.condText, v: c } });
+            if (!c) break;
+            if (it > MAXI) throw rt('errLoopLimit', 'WHILE');
+            yield* this.list(n.body);
+          }
+          break;
+        }
+        case 'for': {
+          const c = this.V[n.v];
+          if (c.type !== 'INTEGER' && c.type !== 'REAL') throw rt('errForVar', n.v);
+          const a = this.num(ev(n.a, this.V), n.a), b = this.num(ev(n.b, this.V), n.b), s = n.step ? this.num(ev(n.step, this.V), n.step) : 1;
+          if (s === 0) throw rt('errForBounds');
+          for (let k = 0; ; k++) {
+            this.changed.clear();
+            const cur = a + k * s, go = s > 0 ? cur <= b : cur >= b;
+            if (go) this.set(n.v, cur);
+            yield this.step(n, { cond: { t: `${n.v} = ${fmt(cur)} → ${fmt(b)}`, v: go } });
+            if (!go) break;
+            if (k > MAXI) throw rt('errLoopLimit', 'FOR');
+            yield* this.list(n.body);
+          }
+          break;
+        }
+        case 'repeat': {
+          for (let it = 0; ; it++) {
+            yield* this.list(n.body);
+            this.changed.clear();
+            const c = this.cond(n.cond, n.condText);
+            yield { k: 's', line: n.untilLine, id: n.untilId, cond: { t: n.condText, v: c } };
+            if (c) break;
+            if (it > MAXI) throw rt('errLoopLimit', 'REPEAT');
+          }
+          break;
+        }
+      }
+    } catch (e) { if (e instanceof AlgoError && e.line == null) e.line = n.line; throw e; }
+  }
+}
+E.Interp = Interp;
+
+function parseIn(type, s) {
+  switch (type) {
+    case 'INTEGER': if (!/^\s*[+-]?\d+\s*$/.test(s)) throw rt('errInInt'); return parseInt(s, 10);
+    case 'REAL': { const x = Number(s.trim().replace(',', '.')); if (s.trim() === '' || !Number.isFinite(x)) throw rt('errInReal'); return x; }
+    case 'BOOLEAN': { const u = s.trim().toLowerCase();
+      if (['true', 'vrai', '1', 'oui', 'نعم'].includes(u)) return true;
+      if (['false', 'faux', '0', 'non', 'لا'].includes(u)) return false;
+      throw rt('errInBool'); }
+    case 'CHAR': if ([...s].length !== 1) throw rt('errInChar'); return s;
+    default: return s;
+  }
+}
+
+/* جلسة تنفيذ: تُستعمل داخل Worker أو في الصفحة (احتياطياً) بنفس البروتوكول */
+E.createSession = function (post) {
+  let it = null, gen = null, mode = 'step', token = 0, awaiting = null, sent = 0, pend = [], n = 0, names = [], last = null;
+  const snap = extra => {
+    const V = it.V, o = it.out.slice(sent); sent = it.out.length;
+    const tr = pend; pend = [];
+    return Object.assign({ type: 'state', names, out: o, trace: tr, n, step: last,
+      vars: names.map(k => ({ name: k, type: V[k].type, value: V[k].value, prev: V[k].prev, changed: it.changed.has(k) })) }, extra || {});
+  };
+  const fail = e => {
+    const a = e instanceof AlgoError;
+    if (it) post(snap());
+    post({ type: 'error', code: a ? e.code : 'errInternal', args: a ? e.args : [String(e && e.message || e)], line: a ? e.line : null, rt: true });
+    gen = null; awaiting = null;
+  };
+  function pump(first, single) {
+    const my = token, t0 = Date.now(); let send = first;
+    for (;;) {
+      let r;
+      try { r = gen.next(send); } catch (e) { fail(e); return; }
+      send = undefined;
+      if (r.done) { post(snap()); post({ type: 'done' }); gen = null; return; }
+      const ev = r.value;
+      if (ev.k === 'r') { awaiting = ev; post(snap({ input: { name: ev.name, type: ev.type, line: ev.line } })); return; }
+      n++; last = ev;
+      pend.push({ n, line: ev.line, vals: names.map(k => it.V[k].value) });
+      if (pend.length > 4000) pend.splice(0, 2000);
+      if (single) { post(snap()); return; }
+      if (Date.now() - t0 > 30) {
+        post(snap());
+        setTimeout(() => { if (my === token && mode === 'run' && gen && !awaiting) pump(undefined, false); }, 0);
+        return;
+      }
+    }
+  }
+  function start(m) {
+    token++; gen = null; awaiting = null; sent = 0; pend = []; n = 0; last = null; E.boolFr = !!m.boolFr;
+    let prog;
+    try { prog = AS.Parser.parse(m.src); }
+    catch (e) { post({ type: 'error', code: e.code || 'errInternal', args: e.args || [String(e.message)], line: e.line, rt: false }); return; }
+    it = new Interp(prog); names = Object.keys(it.V); gen = it.main(); mode = 'step';
+    post(Object.assign(snap(), { type: 'ready' }));
+  }
+  function input(s) {
+    if (!gen || !awaiting) return;
+    let v;
+    try { v = parseIn(awaiting.type, String(s)); }
+    catch (e) { post({ type: 'inputError', code: e.code, args: e.args }); return; }
+    awaiting = null;
+    pump(v, mode === 'step');
+  }
+  return { handle(m) {
+    switch (m.cmd) {
+      case 'start': start(m); break;
+      case 'run': mode = 'run'; if (gen && !awaiting) pump(undefined, false); break;
+      case 'step': mode = 'step'; if (gen && !awaiting) pump(undefined, true); break;
+      case 'pause': if (mode === 'run') { mode = 'step'; if (it) post(snap()); } break;
+      case 'stop': token++; gen = null; awaiting = null; post({ type: 'stopped' }); break;
+      case 'input': input(m.value); break;
+    }
+  } };
+};
+})(typeof globalThis !== 'undefined' ? globalThis : self);
+
+</script>
+<script>
+/* AlgoStudio V11 — i18n.js : نصوص الواجهة (عربي/فرنسي) ورسائل الأخطاء */
+(function (G) {
+'use strict';
+const AS = G.AS = G.AS || {};
+const ar = {
+  appName: 'AlgoStudio', ver: 'V11',
+  new: 'جديد', open: 'فتح ملف', save: 'حفظ', download: 'تنزيل', undo: 'تراجع', help: 'مساعدة', print: 'طباعة',
+  langTip: 'لغة الواجهة', themeTip: 'الوضع الداكن/الفاتح', projects: 'المشاريع المحفوظة', fontTip: 'الخط', sizeTip: 'حجم الخط',
+  vText: 'الكود', vSplit: 'مقسوم', vFlow: 'المخطط', projLabel: 'اسم المشروع',
+  editorTitle: 'محرر الخوارزمية', loadSample: 'تحميل مثال', format: 'تنسيق', convert: 'حوّل الكود إلى الصياغة المختارة',
+  codeLang: 'صياغة الكود', symbolsTip: 'إدراج رمز',
+  flowTitle: 'المخطط الانسيابي', addBlock: 'إضافة كتلة', autoLayout: 'ترتيب تلقائي', exportPng: 'PNG', exportSvg: 'SVG',
+  fit: 'ملاءمة', zoomIn: 'تكبير', zoomOut: 'تصغير', showHidden: 'الأسهم المخفية', palTip: 'اسحب الكتلة إلى نقطة اتصال (●) في المخطط',
+  run: 'تشغيل', step: 'خطوة', auto: 'تلقائي', stop: 'إيقاف', reset: 'إعادة', execTitle: 'التنفيذ',
+  tabOut: 'المخرجات والمتغيرات', tabTrace: 'سجل الخطوات', outLabel: 'المخرجات', varsLabel: 'المتغيرات', condLabel: 'الشرط الحالي',
+  readSend: 'إدخال', readCancel: 'إلغاء', readHint: 'أدخل القيمة ثم اضغط Enter',
+  ok: 'حفظ', cancel: 'إغلاق', delete: 'حذف', kind: 'نوع الكتلة', blockText: 'نص الكتلة',
+  eTitle: 'سهم', eLabel: 'النص', eStyle: 'النمط', eHead: 'الرأس', eColor: 'اللون', eFrom: 'يبدأ من', eTo: 'ينتهي عند',
+  eReverse: 'عكس الاتجاه', eHide: 'إخفاء السهم', eRestore: 'إظهار السهم', eRemove: 'حذف السهم', eReset: 'استعادة الافتراضي',
+  eNoteStruct: 'سهم هيكلي مشتق من الكود: يمكنك تغيير مساره ونمطه وإخفاؤه، أما منطقه فيتبع الكود.',
+  eNoteFree: 'سهم حر للتوضيح: اسحب طرفيه إلى نقاط أخرى، أو غيّر نمطه أو احذفه.',
+  top: 'أعلى', bottom: 'أسفل', left: 'يسار', right: 'يمين',
+  solid: 'متصل', dashed: 'متقطع', dotted: 'منقط', arrow: 'سهم', none: 'بلا', both: 'الطرفان',
+  cAuto: 'تلقائي', cGreen: 'أخضر', cRed: 'أحمر', cBlue: 'أزرق', cOrange: 'برتقالي', cGray: 'رمادي',
+  ready: 'جاهز', unsaved: 'تغييرات غير محفوظة', saved: 'تم الحفظ', saveFail: 'تعذر الحفظ', sampleLoaded: 'تم تحميل المثال',
+  formatted: 'تم التنسيق', converted: 'تم تحويل الكود', done: 'انتهى التنفيذ', running: 'جارٍ التنفيذ…', waiting: 'بانتظار إدخال',
+  stopped: 'تم الإيقاف', undone: 'تم التراجع', nothingUndo: 'لا شيء للتراجع عنه', layoutReset: 'تم الترتيب التلقائي',
+  blockSaved: 'تم تعديل الكتلة', blockAdded: 'تمت إضافة الكتلة', blockDeleted: 'تم حذف الكتلة', blockMoved: 'تم نقل الكتلة',
+  moveFail: 'لا يمكن وضع الكتلة هنا', linkAdded: 'تم إنشاء سهم حر', opened: 'تم فتح الملف', openFail: 'ملف غير صالح',
+  confirmNew: 'سيتم تجاهل التغييرات غير المحفوظة. متابعة؟', noVars: 'لا متغيرات بعد', outEmpty: 'لا مخرجات بعد', traceEmpty: 'لا خطوات بعد',
+  stepCol: '#', lineCol: 'سطر', helpTitle: 'مرجع الصياغة', close: 'إغلاق', untitled: 'خوارزمية',
+  lineWrap: (n, b) => `السطر ${n}: ${b}`, rtWrap: (n, b) => `خطأ أثناء التنفيذ (السطر ${n}): ${b}`,
+  types: { INTEGER: 'صحيح', REAL: 'حقيقي', CHAR: 'حرف', STRING: 'سلسلة', BOOLEAN: 'منطقي' },
+  errNoBegin: 'لم يُعثر على BEGIN / Début بعد التصريحات',
+  errNoEnd: 'لم يُعثر على END / Fin في آخر البرنامج',
+  errSyntax: c => `تعليمة غير مفهومة: ${c}`,
+  errUnexpected: c => `تعليمة في غير مكانها: ${c}`,
+  errUndeclared: n => `المتغير «${n}» غير مصرَّح به`,
+  errDuplicate: n => `المتغير «${n}» مصرَّح به مرتين`,
+  errReserved: n => `«${n}» كلمة محجوزة ولا تصلح اسماً لمتغير`,
+  errUnknownType: t => `نوع غير معروف: ${t}`,
+  errMissing: c => `ينقص ${c} لإغلاق الكتلة`,
+  errBadExpr: e => `تعبير غير صالح أو أنواع غير متوافقة: ${e}`,
+  errUnknownFunc: f => `دالة غير معروفة: ${f}`,
+  errTypeMismatch: (n, ex, got) => `القيمة غير مناسبة للمتغير «${n}»: المتوقع ${ar.types[ex] || ex} والمُعطى ${ar.types[got] || got}`,
+  errDivZero: 'القسمة على صفر غير مسموحة',
+  errNotInt: 'DIV و MOD تتطلبان عددين صحيحين',
+  errMath: 'نتيجة رياضية غير صالحة',
+  errUninit: n => `المتغير «${n}» بلا قيمة بعد`,
+  errCond: c => `الشرط يجب أن يكون منطقياً: ${c}`,
+  errLoopLimit: k => `تجاوزت حلقة ${k} الحد المسموح (2,000,000 دورة) — ربما هي لا نهائية`,
+  errForVar: n => `متغير الحلقة «${n}» يجب أن يكون صحيحاً أو حقيقياً`,
+  errForBounds: 'خطوة الحلقة لا يمكن أن تساوي 0',
+  errInternal: m => `خطأ داخلي: ${m}`,
+  errInInt: 'أدخل عدداً صحيحاً', errInReal: 'أدخل عدداً حقيقياً', errInBool: 'أدخل TRUE أو FALSE (أو VRAI/FAUX)', errInChar: 'أدخل حرفاً واحداً',
+  help: [
+    ['الهيكل', 'Algorithm / Algorithme ← Var / VARIABLES ← BEGIN / Début ← END / Fin'],
+    ['التصريح', 'a, b : Entier   ·   x : Réel   ·   c : Caractère   ·   s : Chaîne   ·   ok : Booléen   (يقبل أيضاً صحيح / حقيقي / حرف / سلسلة / منطقي)'],
+    ['الإسناد', 'x ← 5   أو   x <- 5   أو   x = 5   أو   x := 5'],
+    ['الإدخال والإخراج', 'Lire(a, b) أو READ a, b   ·   Écrire("a=", a) أو PRINT a'],
+    ['الشرط', 'Si cond [Alors] … Sinon Si … Sinon … FinSi   ·   IF … THEN … ELSE IF … ELSE … END_IF   (الأقواس اختيارية)'],
+    ['التكرار', 'Tant que cond [Faire] … FinTantQue   ·   Pour i de 1 à 10 [pas 2] [Faire] … FinPour   ·   Répéter … Jusqu\'à cond'],
+    ['العمليات', '+ - * /   DIV (قسمة صحيحة)   MOD أو % (الباقي)   = ≠ < > ≤ ≥ (أو <> != <= >=)   ET OU NON (AND OR NOT)'],
+    ['الدوال', 'sqrt/racine  abs  floor  ceil  round  trunc  pow  min  max  random  longueur/length'],
+    ['المخطط', 'اسحب من نقطة اتصال (●) إلى أخرى لرسم سهم حر · انقر السهم لتعديل بدايته ونهايته ونمطه · Del يحذف المحدد · عجلة الفأرة تكبّر · اسحب الخلفية للتحريك'],
+    ['اختصارات', 'Ctrl+Enter تشغيل · F8 خطوة · Ctrl+S حفظ · Ctrl+Z تراجع']
+  ]
+};
+const I = AS.I18N = { D: { ar }, lang: 'ar' };
+I.t = function (k, ...a) { const v = (I.D[I.lang] || ar)[k]; return typeof v === 'function' ? v(...a) : (v == null ? k : v); };
+I.err = e => {
+  const body = I.t(e.code, ...(e.args || []));
+  return e.line ? I.t(e.rt ? 'rtWrap' : 'lineWrap', e.line, body) : body;
+};
+})(typeof globalThis !== 'undefined' ? globalThis : self);
+
+</script>
+<script>
+/* AlgoStudio V11 — flow.js : المخطط الانسيابي (ترتيب شجري، توجيه أسهم متعامد، تحكم كامل بالعقد والأسهم) */
+(function (G) {
+'use strict';
+const AS = G.AS, L = AS.Lang, P = AS.Parser, F = AS.Flow = {};
+const SEP = '\u241F', NS = 'http://www.w3.org/2000/svg', GAPY = 40, GAPX = 60, STUB = 20;
+const st = F.state = { pos: {}, ov: {}, custom: [], showHidden: false };
+F.getState = () => JSON.parse(JSON.stringify({ pos: st.pos, ov: st.ov, custom: st.custom }));
+F.setState = s => { s = s || {}; st.pos = s.pos || {}; st.ov = s.ov || {}; st.custom = s.custom || []; };
+
+/* ===================== 1) بناء الرسم وتخطيطه شجرياً ===================== */
+F.build = function (prog, syn) {
+  const K = L.KW[syn] || L.KW.en, nodes = [], edges = [], byId = {};
+  const add = n => { nodes.push(n); byId[n.id] = n; return n; };
+  const dm = (kind, label) => {
+    const c = label.length;
+    if (kind === 'terminal') return { w: 150, h: 44 };
+    if (kind === 'decision') return { w: Math.round(Math.max(190, Math.min(400, c * 7.4 + 80))), h: 74 };
+    if (kind === 'io') return { w: Math.round(Math.max(150, Math.min(360, c * 7.2 + 56))), h: 48 };
+    return { w: Math.round(Math.max(130, Math.min(360, c * 7.2 + 36))), h: 46 };
+  };
+  const kindOf = n => n.k === 'read' || n.k === 'print' ? 'io' : 'process';
+  const mk = (id, kind, editKind, label, ast, cx, y, extra) => {
+    const d = dm(kind, label);
+    return add(Object.assign({ id, kind, editKind, label, ast, w: d.w, h: d.h, x: Math.round(cx - d.w / 2), y }, extra || {}));
+  };
+  const edge = (from, to, label, o) => edges.push(Object.assign({ from, to, label: label || '', fs: 'bottom', ts: 'top' }, o || {}));
+  const conn = (inc, to) => inc.forEach(e => edge(e.id, to, e.label, { fs: e.fs || 'bottom', ts: 'top', lane: e.lane }));
+  const wDec = t => dm('decision', t).w;
+
+  const mS = s => {
+    if (s.k === 'if') {
+      const w = s.branches.map(b => Math.max(wDec(b.text), mSeq(b.body))), has = s.elseBody && s.elseBody.length;
+      if (has) w.push(Math.max(mSeq(s.elseBody), 150));
+      return w.reduce((a, b) => a + b, 0) + GAPX * (w.length - 1) + (has ? 0 : 70);
+    }
+    if (s.k === 'while' || s.k === 'for') return Math.max(wDec(s.text), mSeq(s.body)) + 90;
+    if (s.k === 'repeat') return Math.max(wDec(s.untilText), mSeq(s.body)) + 90;
+    return dm(kindOf(s), s.text).w;
+  };
+  const mSeq = l => l.reduce((m, s) => Math.max(m, mS(s)), 0);
+
+  function seq(list, cx, y, inc) {
+    for (const s of list) { const r = stmt(s, cx, y, inc); y = r.y; inc = r.exits; }
+    return { y, exits: inc };
+  }
+  function stmt(s, cx, y, inc) {
+    switch (s.k) {
+      case 'if': {
+        const cols = s.branches.map(b => ({ b, w: Math.max(wDec(b.text), mSeq(b.body)) }));
+        const hasElse = s.elseBody && s.elseBody.length;
+        if (hasElse) cols.push({ els: true, w: Math.max(mSeq(s.elseBody), 150) });
+        const S = cols.reduce((a, c) => a + c.w, 0) + GAPX * (cols.length - 1);
+        let x = cx - S / 2; cols.forEach(c => { c.cx = x + c.w / 2; x += c.w + GAPX; });
+        let prev = null, bottom = y; const exits = [];
+        s.branches.forEach((b, i) => {
+          const c = cols[i], d = mk(b.id, 'decision', i ? 'elseif' : 'if', b.text, b, c.cx, y, { parent: s });
+          if (i === 0) conn(inc, d.id); else edge(prev.id, d.id, 'FALSE', { fs: 'right', ts: 'left' });
+          prev = d;
+          if (b.body.length) {
+            const r = seq(b.body, c.cx, y + d.h + GAPY, [{ id: d.id, label: 'TRUE' }]);
+            bottom = Math.max(bottom, r.y - GAPY); exits.push(...r.exits);
+          } else { exits.push({ id: d.id, label: 'TRUE' }); bottom = Math.max(bottom, y + d.h); }
+        });
+        if (hasElse) {
+          const c = cols[cols.length - 1];
+          const r = seq(s.elseBody, c.cx, y + prev.h + GAPY, [{ id: prev.id, label: 'FALSE', fs: 'right' }]);
+          bottom = Math.max(bottom, r.y - GAPY); exits.push(...r.exits);
+        } else exits.push({ id: prev.id, label: 'FALSE', fs: 'right', lane: Math.round(cx + S / 2 + 30) });
+        return { y: bottom + GAPY, exits };
+      }
+      case 'while': case 'for': {
+        const d = mk(s.id, 'decision', s.k, s.text, s, cx, y), Wd = Math.max(d.w, mSeq(s.body)) + 90;
+        const ll = Math.round(cx - Wd / 2 + 14), rl = Math.round(cx + Wd / 2 - 14);
+        conn(inc, d.id);
+        let bottom = y + d.h;
+        if (s.body.length) {
+          const r = seq(s.body, cx, y + d.h + GAPY, [{ id: d.id, label: 'TRUE' }]);
+          bottom = r.y - GAPY;
+          r.exits.forEach(e => edge(e.id, d.id, e.label,
+            e.fs === 'right' ? { fs: 'right', ts: 'top', lane: e.lane, kind: 'loop' } : { fs: e.fs || 'bottom', ts: 'left', lane: ll, kind: 'loop' }));
+        }
+        return { y: bottom + GAPY, exits: [{ id: d.id, label: 'FALSE', fs: 'right', lane: rl }] };
+      }
+      case 'repeat': {
+        const Wd = Math.max(wDec(s.untilText), mSeq(s.body)) + 90, ll = Math.round(cx - Wd / 2 + 14);
+        let r = { y, exits: inc }, first = null;
+        if (s.body.length) { const n0 = nodes.length; r = seq(s.body, cx, y, inc); first = nodes[n0].id; }
+        const u = mk(s.untilId, 'decision', 'until', s.untilText, s, cx, r.y);
+        conn(r.exits, u.id);
+        if (first) edge(u.id, first, 'FALSE', { fs: 'left', ts: 'left', lane: ll, kind: 'loop' });
+        return { y: u.y + u.h + GAPY, exits: [{ id: u.id, label: 'TRUE' }] };
+      }
+      default: {
+        const nd = mk(s.id, kindOf(s), s.k, s.text, s, cx, y);
+        conn(inc, nd.id);
+        return { y: y + nd.h + GAPY, exits: [{ id: nd.id }] };
+      }
+    }
+  }
+  const total = Math.max(mSeq(prog.body), 240), cx = Math.round(total / 2 + 40);
+  mk('start', 'terminal', 'start', K.begin, null, cx, 24);
+  const r = seq(prog.body, cx, 24 + 44 + GAPY, [{ id: 'start' }]);
+  mk('end', 'terminal', 'end', K.end, null, cx, r.y);
+  conn(r.exits, 'end');
+  const occ = {}, pkOf = {};
+  nodes.forEach(n => { const b = `${n.editKind}:${n.label}`; occ[b] = (occ[b] || 0) + 1; n.pk = `${b}#${occ[b]}`; n.ax = n.x; n.ay = n.y; pkOf[n.id] = n.pk; });
+  const seen = {};
+  edges.forEach(e => { let id = `${pkOf[e.from]}${SEP}${pkOf[e.to]}${SEP}${e.label}`; seen[id] = (seen[id] || 0) + 1; if (seen[id] > 1) id += SEP + seen[id]; e.id = id; });
+  return { nodes, edges, byId, pkOf };
+};
+
+/* ===================== 2) توجيه الأسهم المتعامد ===================== */
+const DIR = { top: [0, -1], bottom: [0, 1], left: [-1, 0], right: [1, 0] };
+const portPt = (r, s) => s === 'top' ? { x: r.x + r.w / 2, y: r.y } : s === 'bottom' ? { x: r.x + r.w / 2, y: r.y + r.h }
+  : s === 'left' ? { x: r.x, y: r.y + r.h / 2 } : { x: r.x + r.w, y: r.y + r.h / 2 };
+F.route = function (p1, s1, p2, s2, lane) {
+  const v1 = s1 === 'top' || s1 === 'bottom', v2 = s2 === 'top' || s2 === 'bottom', d1 = DIR[s1], d2 = DIR[s2];
+  const a = { x: p1.x + d1[0] * 14, y: p1.y + d1[1] * 14 }, b = { x: p2.x + d2[0] * 26, y: p2.y + d2[1] * 26 };
+  const has = lane != null; let pts, axis = null, handle = null;
+  if (v1 && v2) {
+    if (s1 !== s2 && ((s1 === 'bottom' && b.y >= a.y) || (s1 === 'top' && b.y <= a.y))) {
+      const my = has ? lane : (a.y + b.y) / 2; pts = [p1, { x: p1.x, y: my }, { x: p2.x, y: my }, p2]; axis = 'y'; handle = { x: (p1.x + p2.x) / 2, y: my };
+    } else {
+      const lx = has ? lane : Math.max(p1.x, p2.x) + 110; pts = [p1, a, { x: lx, y: a.y }, { x: lx, y: b.y }, b, p2]; axis = 'x'; handle = { x: lx, y: (a.y + b.y) / 2 };
+    }
+  } else if (v1 && !v2) {
+    const ok = (s1 === 'bottom' ? p2.y > p1.y + 4 : p2.y < p1.y - 4) && (s2 === 'left' ? p1.x < p2.x - 4 : p1.x > p2.x + 4);
+    if (ok) pts = [p1, { x: p1.x, y: p2.y }, p2];
+    else { const lx = has ? lane : (s2 === 'left' ? Math.min(p1.x, p2.x) - 110 : Math.max(p1.x, p2.x) + 110);
+      pts = [p1, a, { x: lx, y: a.y }, { x: lx, y: p2.y }, p2]; axis = 'x'; handle = { x: lx, y: (a.y + p2.y) / 2 }; }
+  } else if (!v1 && v2) {
+    const ok = (s1 === 'left' ? p2.x < p1.x - 4 : p2.x > p1.x + 4) && (s2 === 'top' ? p2.y > p1.y + 4 : p2.y < p1.y - 4);
+    if (ok) pts = [p1, { x: p2.x, y: p1.y }, p2];
+    else { const lx = has ? lane : (s1 === 'left' ? Math.min(p1.x, p2.x) - 110 : Math.max(p1.x, p2.x) + 110);
+      pts = [p1, { x: lx, y: p1.y }, { x: lx, y: b.y }, b, p2]; axis = 'x'; handle = { x: lx, y: (p1.y + b.y) / 2 }; }
+  } else {
+    if (s1 !== s2 && ((s1 === 'right' && p2.x > p1.x + STUB * 2) || (s1 === 'left' && p2.x < p1.x - STUB * 2))) {
+      const mx = has ? lane : (p1.x + p2.x) / 2; pts = [p1, { x: mx, y: p1.y }, { x: mx, y: p2.y }, p2]; axis = 'x'; handle = { x: mx, y: (p1.y + p2.y) / 2 };
+    } else {
+      const lx = has ? lane : (s1 === 'left' ? Math.min(p1.x, p2.x) - 110 : Math.max(p1.x, p2.x) + 110);
+      pts = [p1, { x: lx, y: p1.y }, { x: lx, y: p2.y }, p2]; axis = 'x'; handle = { x: lx, y: (p1.y + p2.y) / 2 };
+    }
+  }
+  const out = pts.filter((p, i) => i === 0 || Math.abs(p.x - pts[i - 1].x) > 0.1 || Math.abs(p.y - pts[i - 1].y) > 0.1);
+  return { pts: out, axis, handle };
+};
+function pathD(pts, r) {
+  r = r || 8;
+  let d = `M${pts[0].x},${pts[0].y}`;
+  for (let i = 1; i < pts.length - 1; i++) {
+    const p = pts[i], a = pts[i - 1], b = pts[i + 1];
+    const la = Math.hypot(p.x - a.x, p.y - a.y), lb = Math.hypot(b.x - p.x, b.y - p.y), k = Math.min(r, la / 2, lb / 2);
+    d += ` L${p.x + (a.x - p.x) / la * k},${p.y + (a.y - p.y) / la * k} Q${p.x},${p.y} ${p.x + (b.x - p.x) / lb * k},${p.y + (b.y - p.y) / lb * k}`;
+  }
+  const e = pts[pts.length - 1]; return d + ` L${e.x},${e.y}`;
+}
+function headPts(tip, from) {
+  const dx = tip.x - from.x, dy = tip.y - from.y, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l;
+  const bx = tip.x - ux * 10, by = tip.y - uy * 10;
+  return `${tip.x},${tip.y} ${bx - uy * 5},${by + ux * 5} ${bx + uy * 5},${by - ux * 5}`;
+}
+
+let App, svg, world, gE, gN, gP, styleEl, msg, view={x:0,y:0,k:1}, need=true, active=null;
+const $=id=>document.getElementById(id), el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+F.sel=null; F.armed=null;
+const at=(n,s)=>s==='top'?{x:n.x+n.w/2,y:n.y}:s==='bottom'?{x:n.x+n.w/2,y:n.y+n.h}:s==='right'?{x:n.x+n.w,y:n.y+n.h/2}:{x:n.x,y:n.y+n.h/2};
+const VF=l=>({TRUE:'VRAI',FALSE:'FAUX'}[l]||l);
+function css(){const d=App.dark();const c=(k,f,s)=>`.${k} .shape{fill:${f};stroke:${s};stroke-width:2}`;
+return (d?c('proc','#14304f','#60a5fa')+c('io','#0f3a38','#2dd4bf')+c('dec','#4a3512','#fbbf24')+c('term','#12361f','#4ade80'):c('proc','#e6f0fa','#2563eb')+c('io','#e0f5ee','#0d9488')+c('dec','#fdf1d6','#d97706')+c('term','#dcf3e2','#16a34a'))
++`.lbl{fill:${d?'#e6edf7':'#0f172a'};font:600 12.5px monospace;text-anchor:middle;dominant-baseline:central}.act .shape,.sel .shape{stroke:#f59e0b;stroke-width:5}.epath{fill:none;stroke-width:2}.elbl{font:700 11px sans-serif}`;}
+F.render=function(){let prog;try{prog=P.parse(App.src());}catch(e){msg.textContent=App.err(e);msg.hidden=false;svg.style.opacity=.4;return;}
+ msg.hidden=true;svg.style.opacity=1;F.prog=prog;F.graph=F.build(prog,'fr');draw();if(need)F.fit();};
+function draw(){const g0=F.graph;if(!g0)return;styleEl.textContent=css();gN.textContent=gE.textContent=gP.textContent='';
+ g0.edges.forEach(e=>{const r=F.route(at(g0.byId[e.from],e.fs),e.fs,at(g0.byId[e.to],e.ts),e.ts,e.lane),p=r.pts;
+  const col=e.kind==='loop'?'#8b5cf6':e.label==='TRUE'?'#16a34a':e.label==='FALSE'?'#dc2626':'#7b8aa3';
+  el('path',{class:'epath',d:pathD(p),stroke:col},gE);el('polygon',{points:headPts(p[p.length-1],p[p.length-2]),fill:col},gE);
+  if(e.label){const a=p[0],b=p[1],sx=Math.sign(b.x-a.x),sy=Math.sign(b.y-a.y);el('text',{class:'elbl',fill:col,x:a.x+sx*14+(sy?8:0),y:a.y+sy*16+(sx?-6:4),'text-anchor':sx<0?'end':'start'},gE).textContent=VF(e.label);}});
+ g0.nodes.forEach(n=>{const k=n.kind==='terminal'?'term':n.kind==='decision'?'dec':n.kind==='io'?'io':'proc',{w,h}=n;
+  const g=el('g',{class:k+(F.sel===n.id?' sel':'')+(active===n.id?' act':''),'data-id':n.id,transform:`translate(${n.x},${n.y})`},gN);
+  const d=k==='dec'?`M${w/2},0L${w},${h/2}L${w/2},${h}L0,${h/2}Z`:k==='io'?`M14,0H${w}L${w-14},${h}H0Z`:null;
+  if(d)el('path',{class:'shape',d},g);else el('rect',{class:'shape',width:w,height:h,rx:k==='term'?22:8},g);
+  const max=Math.floor((w-(k==='dec'?76:26))/7.4),t=el('text',{class:'lbl',x:w/2,y:h/2},g);t.textContent=n.label.length>max?n.label.slice(0,max-1)+'…':n.label;});
+ if(F.armed)g0.nodes.forEach(n=>{const k=n.editKind,sides=n.id==='end'?['top']:['bottom'];
+  if(['if','elseif','while','for'].includes(k))sides.push('right');if(k==='if')sides.push('after');
+  sides.forEach(s=>{if(!locFor(n,s))return;const p=at(n,s),g=el('g',{'data-add':s,'data-n':n.id,transform:`translate(${p.x},${p.y+(s==='bottom'?14:s==='top'?-14:0)})`},gP);
+   el('circle',{r:13,fill:s==='right'?'#dc2626':s==='after'?'#64748b':'#0e7490'},g);el('path',{d:'M-6 0H6M0-6V6',stroke:'#fff','stroke-width':2.5},g);const cond=['if','elseif','while','for'].includes(k),lab=s==='right'?(k==='while'||k==='for'?'après':'sinon'):s==='after'?'après Si':s==='bottom'&&cond?'vrai':'';if(lab)el('text',{class:'elbl',x:0,y:25,'text-anchor':'middle',fill:App.dark()?'#e6edf7':'#0f172a'},g).textContent=lab;});});
+ apply();}
+const apply=()=>world.setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.k})`);
+F.fit=function(){const r=svg.getBoundingClientRect();if(!r.width||!F.graph){need=true;return;}need=false;const b=world.getBBox(),k=Math.min((r.width-24)/b.width,(r.height-24)/b.height,1.1),kk=Math.max(k,.45);
+ view={k:kk,x:(r.width-b.width*kk)/2-b.x*kk,y:12-b.y*kk};apply();};
+F.needFit=()=>{need=true;};
+F.setActive=id=>{active=id;if(!F.graph)return;draw();const n=id&&F.graph.byId[id],r=svg.getBoundingClientRect();if(!n||!r.width)return;view.x=r.width/2-(n.x+n.w/2)*view.k;view.y=r.height/2-(n.y+n.h/2)*view.k;apply();};
+function locFor(n,side){const a=n.ast,k=n.editKind,p=F.prog;
+ if(n.id==='start')return side==='bottom'?{idx:p.beginLine,ref:p.beginLine-1,inner:true}:null;
+ if(n.id==='end')return side==='top'?{idx:p.endLine-1,ref:p.beginLine-1,inner:true}:null;
+ if(k==='assign'||k==='read'||k==='print')return{idx:a.line,ref:a.line-1};
+ if(k==='if'||k==='elseif'){const q=n.parent;if(side==='after')return{idx:q.endLine,ref:q.line-1};if(side==='bottom')return{idx:a.line,ref:a.line-1,inner:true};
+  return q.elseLine?{idx:q.elseLine,ref:q.line-1,inner:true}:{idx:q.endLine-1,ref:q.line-1,inner:true,needElse:true};}
+ if(k==='until')return{idx:a.untilLine,ref:a.line-1};
+ return side==='bottom'?{idx:a.line,ref:a.line-1,inner:true}:{idx:a.endLine,ref:a.line-1};}
+const ind=s=>(s.match(/^\s*/)||[''])[0], lines=()=>App.src().split(/\r?\n/);
+function add(kind,n,side){const loc=locFor(n,side),ls=lines(),K=L.KW.fr;let d=F.prog.decls.find(x=>x.type==='INTEGER'||x.type==='REAL')||F.prog.decls[0];
+ if(!d){const pos=F.prog.beginLine-1,ins=(F.prog.varLine?[]:[K.var]).concat('  x : Entier');ls.splice(pos,0,...ins);if(loc.idx>=pos)loc.idx+=ins.length;if(loc.ref>=pos)loc.ref+=ins.length;d={name:'x'};}
+ const base=ind(ls[loc.ref]||''),block=L.snippet(kind,d.name,'fr').map(l=>base+(loc.inner?'  ':'')+l);if(loc.needElse)block.unshift(base+K.else);
+ ls.splice(loc.idx,0,...block);App.commit(ls.join('\n'));}
+const range=n=>n.editKind==='if'||n.editKind==='elseif'?n.parent:n.ast;
+F.remove=n=>{const s=range(n),ls=lines();ls.splice(s.line-1,s.endLine-s.line+1);F.sel=null;App.commit(ls.join('\n'));};
+F.edit=(n,text)=>{const ls=lines(),i=(n.editKind==='until'?n.ast.untilLine:n.ast.line)-1,c=P.splitComment(ls[i]).comment;ls[i]=ind(ls[i])+text.trim()+(c?'  '+c:'');App.commit(ls.join('\n'));};
+F.move=(n,dir)=>{const s=range(n);const find=l=>{if(!l)return null;if(l.includes(s))return l;for(const x of l){for(const b of [x.body,x.elseBody,...(x.branches||[]).map(b=>b.body)]){const r=find(b);if(r)return r;}}return null;};
+ const l=find(F.prog.body),o=l&&l[l.indexOf(s)+dir];if(!o)return;const[a,b]=dir<0?[o,s]:[s,o],ls=lines();
+ const A=ls.slice(a.line-1,a.endLine),M=ls.slice(a.endLine,b.line-1),B=ls.slice(b.line-1,b.endLine);ls.splice(a.line-1,b.endLine-a.line+1,...B,...M,...A);F.sel=null;App.commit(ls.join('\n'));};
+F.draw=draw;
+F.init=function(app){App=app;svg=$('svg');world=$('world');gE=$('gE');gN=$('gN');gP=$('gP');styleEl=$('fstyle');msg=$('fmsg');
+ const pts=new Map();let moved=0,down=null;
+ const two=()=>{const[a,b]=[...pts.values()],r=svg.getBoundingClientRect();return{d:Math.hypot(a.x-b.x,a.y-b.y),x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top};};
+ svg.addEventListener('pointerdown',e=>{if(!pts.size){moved=0;down=e.target;}else moved=99;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});svg.setPointerCapture(e.pointerId);});
+ svg.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const o=pts.size===2?two():null,dx=e.clientX-p.x,dy=e.clientY-p.y;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(o){const n=two(),k=Math.max(.2,Math.min(3,view.k*n.d/(o.d||1)));view.x=n.x-(o.x-view.x)*k/view.k;view.y=n.y-(o.y-view.y)*k/view.k;view.k=k;}else{moved+=Math.abs(dx)+Math.abs(dy);view.x+=dx;view.y+=dy;}apply();});
+ const end=e=>{if(!pts.delete(e.pointerId)||pts.size||moved>10||e.type==='pointercancel')return;
+  const plus=down.closest('[data-add]'),nd=down.closest('[data-id]');
+  if(plus){const k=F.armed;F.armed=null;App.armed();add(k,F.graph.byId[plus.dataset.n],plus.dataset.add);return;}
+  const n=nd&&F.graph.byId[nd.dataset.id];F.sel=n&&n.ast?n.id:null;draw();App.select(F.sel?n:null);};
+ svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);};
+})(window);
+
+</script>
+<script>
+(function(){
+'use strict';
+const AS=window.AS,L=AS.Lang,P=AS.Parser,E=AS.Engine,F=AS.Flow,I=AS.I18N,$=id=>document.getElementById(id),LH=24,PAD=10,KEY='algorg-v12';
+const S={view:'code',dark:false,undo:[],sess:'none',auto:null,act:0,err:0,out:[],node:null,last:0};
+const IC={new:'M12 5v14M5 12h14',open:'M3 7h6l2 2h10v10H3z',download:'M12 4v11m-5-5 5 5 5-5M5 20h14',undo:'M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6',theme:'M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z',
+code:'m8 7-5 5 5 5m8-10 5 5-5 5',flow:'M8 3h8v5H8zM12 8v4m0 0 5 4-5 5-5-5z',exec:'M4 5h16v14H4zM7 9l3 3-3 3m6 0h4',run:'M7 4v16l13-8z',step:'M5 5v14l10-7zM19 5v14',auto:'M20 12a8 8 0 1 1-3-6m0-3v4h-4',stop:'M6 6h12v12H6z',
+ok:'m4 12 5 5L20 6',del:'M5 7h14M9 7V4h6v3m-8 0 1 13h8l1-13',up:'M12 19V5m-6 6 6-6 6 6',down:'M12 5v14m-6-6 6 6 6-6',close:'M6 6l12 12M18 6 6 18',fit:'M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5',
+assign:'M19 12H5m6-6-6 6 6 6',read:'M8 9h13l-4 12H4zM11 2v9m-3-3 3 3 3-3',print:'M8 9h13l-4 12H4zM11 11V2M8 5l3-3 3 3',if:'M12 3l9 9-9 9-9-9zM10 10a2 2 0 1 1 2 3m0 3v.1',while:'M12 7l5 5-5 5-5-5zM4 14V4h8m-3-3 3 3-3 3',for:'M4 8l3-3v14m7-12h6l-6 10h6',repeat:'M12 3l5 5-5 5-5-5zM12 13v8H4V8'};
+Object.assign(IC,{'new':'<path d="M14 3H6v18h12V7zM14 3v4h4M12 11v6M9 14h6"/>','open':'<path d="M3 19V5h6l2 3h8v3M3 19l3-8h16l-3 8z"/>','code':'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/>','flow':'<rect x="7" y="2" width="10" height="5" rx="2.5"/><path d="M12 7v3l5 4-5 4-5-4 5-4M12 18v4"/>','exec':'<path d="M3 4h18v16H3zM7 9l3 3-3 3M13 15h4"/>','run':'<path style="fill:currentColor" d="M7 4v16l13-8z"/>','step':'<path style="fill:currentColor" d="M5 5v14l10-7z"/><path d="M19 5v14"/>','auto':'<path style="fill:currentColor" d="M3 6v12l9-6zM12 6v12l9-6z"/>','stop':'<path style="fill:currentColor" d="M6 6h12v12H6z"/>','assign':'<g style="stroke:#2563eb;fill:#2563eb2e"><rect x="1" y="5" width="30" height="18" rx="3"/></g><text x="16" y="18" text-anchor="middle" style="fill:currentColor;stroke:none;font:700 11px monospace">x←5</text>','read':'<g style="stroke:#0d9488;fill:#0d94882e"><path d="M8 4H31L24 24H1Z"/></g><path d="M9 10h14v9H9zM12 13h.1M16 13h.1M20 13h.1M12 16h8"/>','print':'<g style="stroke:#0d9488;fill:#0d94882e"><path d="M8 4H31L24 24H1Z"/></g><path d="M10 8h12v9H10zM13 21h6M16 17v4"/>','if':'<g style="stroke:#d97706;fill:#d977062e"><path d="M16 2L30 14L16 26L2 14Z"/></g><text x="16" y="19" text-anchor="middle" style="fill:currentColor;stroke:none;font:700 14px monospace">?</text>','while':'<g style="stroke:#d97706;fill:#d977062e"><path d="M16 1l8 7-8 7-8-7z"/></g><path d="M16 15v4M9 19h14v7H9zM9 23H3V8h5"/>','for':'<g style="stroke:#d97706;fill:#d977062e"><path d="M16 2L30 14L16 26L2 14Z"/></g><text x="16" y="17" text-anchor="middle" style="fill:currentColor;stroke:none;font:700 10px monospace">1‥n</text>','repeat':'<g style="stroke:#d97706;fill:#d977062e"><path d="M16 13l8 7-8 7-8-7z"/></g><path d="M9 2h14v7H9zM16 9v4M8 20H3V5h6"/>'});
+const icon=n=>`<svg viewBox="${L.BLOCKS.includes(n)?'0 0 32 28':'0 0 24 24'}">${IC[n][0]==='<'?IC[n]:`<path d="${IC[n]}"/>`}</svg>`;
+document.querySelectorAll('[data-ic]').forEach(b=>{b.innerHTML=icon(b.dataset.ic);b.setAttribute('aria-label',b.title);if(b.dataset.v)b.insertAdjacentHTML('beforeend',`<small>${b.title}</small>`);});
+let tt;const toast=s=>{const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,1800);};
+/* ضغط مطول يُظهر اسم الزر */
+let lp,held=false;
+document.addEventListener('pointerdown',e=>{held=false;const b=e.target.closest('button[title]');if(b)lp=setTimeout(()=>{held=true;toast(b.title);},500);},true);
+['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>clearTimeout(lp),true));
+document.addEventListener('click',e=>{if(held){held=false;e.preventDefault();e.stopPropagation();}},true);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault();});
+const src=()=>$('source').value;
+const KWS = new Set('ALGORITHM ALGORITHME ALGO VAR VARS VARIABLE VARIABLES BEGIN DEBUT END FIN IF SI THEN ALORS ELSE SINON ELSEIF SINONSI ENDIF FINSI WHILE TANT QUE ENDWHILE FINTANTQUE FOR POUR FROM DE TO STEP PAS DO FAIRE ENDFOR FINPOUR REPEAT REPETER UNTIL READ LIRE PRINT WRITE DISPLAY AFFICHER ECRIRE AND OR NOT ET OU NON MOD DIV TRUE FALSE VRAI FAUX'.split(' '));
+const HL = /(\/\/.*$)|(Jusqu['’][aà])|("[^"]*"?|'[^']*'?)|([\p{L}\p{M}_][\p{L}\p{M}\p{N}_]*)|(\d+(?:\.\d+)?)|(←|<-|≠|≤|≥|<=|>=|<>|!=|:=)/giu;
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function hlTok(m) {
+  const e = esc(m[0]);
+  if (m[1]) return `<span class="syn-com">${e}</span>`;
+  if (m[2]) return `<span class="syn-kw">${e}</span>`;
+  if (m[3]) return `<span class="syn-str">${e}</span>`;
+  if (m[5]) return `<span class="syn-num">${e}</span>`;
+  if (m[6]) return `<span class="syn-op">${e}</span>`;
+  if (m[4]) {
+    if (m[0] === 'à' || m[0] === 'À') return `<span class="syn-kw">${e}</span>`;
+    if (KWS.has(L.fold(m[0]).toUpperCase().replace(/_/g, ''))) return `<span class="syn-kw">${e}</span>`;
+    if (L.typeOf(m[0])) return `<span class="syn-type">${e}</span>`;
+  }
+  return e;
+}
+function highlight(text) {
+  return text.split('\n').map(line => {
+    let out = '', last = 0, m; HL.lastIndex = 0;
+    while ((m = HL.exec(line))) { out += esc(line.slice(last, m.index)) + hlTok(m); last = HL.lastIndex; }
+    return out + esc(line.slice(last));
+  }).join('\n') + '\n';
+}
+function sync(){const v=src();$('hl').innerHTML=highlight(v);$('nums').textContent=v.split('\n').map((_,i)=>i+1).join('\n');scroll();}
+function scroll(){const s=$('source');$('hl').scrollTop=$('nums').scrollTop=s.scrollTop;$('hl').scrollLeft=s.scrollLeft;
+ [['errbar',S.err],['actbar',S.act]].forEach(([id,l])=>{const b=$(id);b.hidden=!l;b.style.top=PAD+(l-1)*LH-s.scrollTop+'px';});}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({name:$('name').value,source:src(),dark:S.dark}));}catch(e){}}
+const push=()=>{S.undo.push(src());if(S.undo.length>80)S.undo.shift();};
+function changed(){if(S.sess!=='none')reset();S.err=0;sync();clearTimeout(S.t);S.t=setTimeout(()=>{save();if(S.view==='flow')F.render();},300);}
+function setSrc(t){$('source').value=t;changed();closeBar();if(S.view==='flow')F.render();}
+function closeBar(){$('bar').hidden=true;S.node=null;if(F.sel){F.sel=null;F.draw();}}
+function view(v){S.view=v;document.body.dataset.view=v;$('source').blur();closeBar();if(v!=='flow'){F.armed=null;armed();}
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='flow'&&!S.hint){S.hint=1;toast('اختر شكلاً ثم انقر +');}if(v==='flow'){F.needFit();F.render();}else scroll();}
+function armed(){document.querySelectorAll('#pal button').forEach(b=>b.classList.toggle('on',b.dataset.k===F.armed));}
+/* التنفيذ */
+const sess=E.createSession(m=>setTimeout(()=>onMsg(m),0)),send=m=>sess.handle(m);
+function panel(){const on=S.sess!=='none';document.body.classList.toggle('running',on);}
+function reset(){clearInterval(S.auto);S.auto=null;$('autoBtn').classList.remove('on');send({cmd:'stop'});S.sess='none';S.act=S.err=0;S.out=[];
+ $('out').textContent=$('vars').textContent=$('cond').textContent='';$('readBox').hidden=$('errBox').hidden=true;F.setActive(null);scroll();panel();}
+function reveal(l){const s=$('source'),y=(l-1)*LH;if(y<s.scrollTop||y>s.scrollTop+s.clientHeight-48)s.scrollTop=Math.max(0,y-48);scroll();}
+function onMsg(m){if(S.sess==='none')return;
+ if(m.type==='state'){S.out.push(...m.out);S.out=S.out.slice(-1000);$('out').textContent=S.out.join('\n');$('out').scrollTop=1e9;
+  $('vars').textContent='';m.vars.forEach(v=>{const d=document.createElement('span');d.className=v.changed?'chg':'';d.textContent=`${v.name} = ${v.value===null?'—':E.fmt(v.value)}`;$('vars').append(d);});
+  if(m.step){S.act=m.step.line;reveal(S.act);F.setActive(m.step.id);const c=m.step.cond;$('cond').textContent=c?`${c.t} → ${c.v?'VRAI':'FAUX'}`:'';}
+  if(m.input){S.sess='waiting';$('readBox').hidden=false;$('readLabel').textContent=`${m.input.name} : ${I.t('types')[m.input.type]}`;$('readErr').textContent='';$('readInput').value='';$('readInput').focus();}
+  else if(S.sess==='waiting'){S.sess='on';$('readBox').hidden=true;}}
+ else if(m.type==='inputError')$('readErr').textContent=I.t(m.code);
+ else if(m.type==='done'){S.sess='done';$('readBox').hidden=true;clearInterval(S.auto);S.auto=null;$('autoBtn').classList.remove('on');toast('انتهى التنفيذ');}
+ else if(m.type==='error'){S.sess='error';clearInterval(S.auto);S.auto=null;$('readBox').hidden=true;$('errBox').hidden=false;$('errBox').textContent=I.err(m);S.err=m.line||0;if(S.err)reveal(S.err);}}
+const idle=()=>['none','done','error'].includes(S.sess);
+function go(cmd){if(idle()){reset();S.sess='on';panel();E.boolFr=true;send({cmd:'start',src:src(),boolFr:true});}if(S.sess!=='waiting')send({cmd});}
+$('runBtn').onclick=()=>go('run');$('stepBtn').onclick=()=>go('step');$('stopBtn').onclick=reset;
+$('autoBtn').onclick=()=>{if(S.auto){clearInterval(S.auto);S.auto=null;$('autoBtn').classList.remove('on');return;}go('step');$('autoBtn').classList.add('on');
+ S.auto=setInterval(()=>{if(S.sess==='on')send({cmd:'step'});},600);};
+const submit=()=>{const v=$('readInput').value;$('readInput').blur();send({cmd:'input',value:v});};
+$('readOk').onclick=submit;$('readInput').onkeydown=e=>{if(e.key==='Enter')submit();};
+/* المحرر */
+const ta=$('source');
+function onEnter(e) {
+  const ta = e.target, pos = ta.selectionStart, before = ta.value.slice(0, pos), ls = before.lastIndexOf('\n') + 1, line = before.slice(ls);
+  const ind = (line.match(/^\s*/) || [''])[0], c = P.classify(P.splitComment(line).code);
+  const open = (c.k === 'var' && !c.rest) || ['begin', 'if', 'elseif', 'else', 'while', 'for', 'repeat'].includes(c.k);
+  e.preventDefault(); ta.setRangeText('\n' + ind + (open ? '  ' : ''), pos, ta.selectionEnd, 'end'); ta.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+ta.addEventListener('beforeinput',()=>{if(Date.now()-S.last>900)push();S.last=Date.now();});
+ta.addEventListener('input',changed);ta.addEventListener('scroll',scroll);
+ta.addEventListener('keydown',e=>{if(e.key==='Enter')onEnter(e);});
+ta.onfocus=()=>document.body.classList.add('typing');ta.onblur=()=>document.body.classList.remove('typing');
+document.querySelectorAll('#syms button').forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>{push();ta.setRangeText(b.textContent,ta.selectionStart,ta.selectionEnd,'end');ta.focus();changed();};});
+/* المخطط */
+F.init({src,dark:()=>S.dark,err:e=>I.err(e),armed,commit:t=>{push();setSrc(t);},select:n=>{S.node=n;$('bar').hidden=!n;if(!n)return;
+ $('bText').value=n.editKind==='until'?n.ast.untilText:n.ast.text;$('bDel').hidden=n.editKind==='elseif';$('bUp').hidden=$('bDown').hidden=n.editKind==='elseif';}});
+const NAMES={assign:'إسناد',read:'قراءة',print:'كتابة',if:'شرط',while:'حلقة Tant que',for:'حلقة Pour',repeat:'حلقة Répéter'};
+L.BLOCKS.forEach(k=>{const b=document.createElement('button');b.dataset.k=k;b.title=NAMES[k];b.setAttribute('aria-label',NAMES[k]);b.innerHTML=icon(k)+`<small>${{assign:'إسناد',read:'قراءة',print:'كتابة',if:'شرط',while:'طالما',for:'من..إلى',repeat:'كرّر'}[k]}</small>`;
+ b.onclick=()=>{F.armed=F.armed===k?null:k;armed();closeBar();F.draw();if(F.armed)toast(NAMES[k]+': انقر + في المخطط');};$('pal').append(b);});
+$('bOk').onclick=()=>{if(S.node&&$('bText').value.trim())F.edit(S.node,$('bText').value);};
+$('bDel').onclick=()=>{F.remove(S.node);toast('تم الحذف، يمكنك التراجع ↶');};$('bUp').onclick=()=>F.move(S.node,-1);$('bDown').onclick=()=>F.move(S.node,1);$('bClose').onclick=closeBar;$('fit').onclick=()=>F.fit();
+/* الملفات */
+function load(name,text){reset();$('name').value=name;$('source').value=L.detect(text)==='en'?L.convert(text,'fr'):text;sync();save();F.needFit();closeBar();if(S.view==='flow')F.render();}
+$('newBtn').onclick=()=>{if(!confirm('بدء خوارزمية جديدة؟ نزّل الحالية إن أردت الاحتفاظ بها.'))return;push();load('خوارزمية','Algorithme Nom\nVar\n  x : Entier\nDébut\n  \nFin');};
+$('openBtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const r=new FileReader();r.onload=()=>{try{let t=String(r.result),n=f.name.replace(/\.[^.]+$/,'');
+ if(t.trim()[0]==='{'){const p=JSON.parse(t);if(typeof p.source!=='string')throw 0;t=p.source;n=p.name||n;}push();load(n,t);}catch(er){toast('ملف غير صالح');}};r.readAsText(f);};
+$('dlBtn').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'Algorg',version:12,name:$('name').value,syntax:'fr',source:src()})],{type:'application/json'}));a.download=($('name').value.trim()||'algo')+'.algo';document.body.append(a);a.click();a.remove();};
+$('undoBtn').onclick=()=>{if(!S.undo.length)return toast('لا شيء للتراجع عنه');setSrc(S.undo.pop());};
+$('themeBtn').onclick=()=>{S.dark=!S.dark;document.body.classList.toggle('dark',S.dark);save();F.draw();};
+$('name').oninput=save;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+document.addEventListener('visibilitychange',save);
+let p=null;try{p=JSON.parse(localStorage.getItem(KEY));}catch(e){}
+S.dark=!!(p&&p.dark);document.body.classList.toggle('dark',S.dark);
+$('name').value=p?p.name:'Somme';$('source').value=p?p.source:'Algorithme Somme\nVar\n  n, i, s : Entier\nDébut\n  Lire(n)\n  s ← 0\n  Pour i de 1 à n Faire\n    s ← s + i\n  FinPour\n  Écrire("Somme = ", s)\nFin';
+sync();view('code');
+})();
+
+</script>
+</body></html>
